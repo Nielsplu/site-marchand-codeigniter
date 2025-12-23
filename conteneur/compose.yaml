@@ -2,7 +2,7 @@ services:
   web:
     container_name: php
     userns: keep-id
-    #user: www-data
+    user: www-data
     build:
       context: app_php
       target: builder
