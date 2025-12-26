@@ -8,12 +8,10 @@ use App\Entities\Client;
 class ClientModel extends Model
 {
     protected $table            = 'client';
-    protected $primaryKey       = 'id_client';
+    protected $primaryKey       = 'id_utilisateur';
     protected $returnType       = Client::class;
+    
+    protected $useAutoIncrement = false; 
 
-    protected $allowedFields    = ['id_utilisateur', 'telephone'];
-
-    protected $validationRules  = [
-        // Il faudra verife le format 
-    ];
+    protected $allowedFields    = ['id_utilisateur', 'telephone', 'date_naissance'];
 }

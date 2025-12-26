@@ -3,13 +3,17 @@
 namespace App\Entities;
 
 use CodeIgniter\Entity\Entity;
+use App\Traits\PrixTrait;
 
 class LigneCommande extends Entity
 {
+    use PrixTrait;
+
     protected $datamap = [];
     protected $dates   = [];
     
     protected $casts   = [
+        'id_ligne_commande'=> 'integer',
         'id_commande'   => 'integer',
         'id_produit'    => 'integer',
         'quantite'      => 'integer',
@@ -24,6 +28,6 @@ class LigneCommande extends Entity
 
     public function getTotalFormate(): string
     {
-        return number_format($this->getSousTotal(), 2, ',', ' ') . ' €';
+        return $this->formaterPrix($this->getTotal());
     }
 }

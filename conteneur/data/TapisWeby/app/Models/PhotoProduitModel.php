@@ -12,4 +12,12 @@ class PhotoProduitModel extends Model
     protected $returnType       = PhotoProduit::class;
 
     protected $allowedFields    = ['id_produit', 'nom_fichier'];
+
+    // Récupère toutes les images d'un produit dans le bon ordre
+    public function getGalerie(int $idProduit)
+    {
+        return $this->where('id_produit', $idProduit)
+                    ->orderBy('ordre_affichage', 'ASC')
+                    ->findAll();
+    }
 }

@@ -10,6 +10,5 @@ class Administrateur extends Entity
     protected $dates   = [];
     protected $casts   = [
         'id_utilisateur' => 'integer',
-        'id_admin'       => 'integer',
     ];
 }

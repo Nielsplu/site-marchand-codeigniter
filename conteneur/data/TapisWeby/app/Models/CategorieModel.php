@@ -12,7 +12,7 @@ class CategorieModel extends Model
     
     protected $returnType       = Categorie::class;
     
-    protected $allowedFields    = ['nom', 'description', 'image_url'];
+    protected $allowedFields = ['nom', 'description', 'image_url', 'alias'];
 
     //Vérification
     protected $validationRules  = [

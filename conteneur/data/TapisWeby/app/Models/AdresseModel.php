@@ -13,21 +13,34 @@ class AdresseModel extends Model
 
     protected $allowedFields    = [
         'id_utilisateur', 
-        'titre',            
-        'nom_destinataire', 
+        'numero',          
         'rue', 
-        'complement', 
         'code_postal', 
         'ville', 
-        'telephone',
-        'id_pays'
+        'pays',            
+        'telephone_contact' 
     ];
 
     protected $validationRules = [
-        'titre'       => 'required|min_length[2]',
-        'rue'         => 'required|min_length[5]',
-        'code_postal' => 'required|min_length[4]', 
-        'ville'       => 'required|min_length[2]',
-        'telephone'   => 'required|min_length[10]',
+        'id_utilisateur' => 'required|integer',
+        'rue' => 'required|min_length[3]|max_length[255]',
+        'code_postal' => 'required|min_length[4]|max_length[10]',
+        'ville' => 'required|min_length[2]|max_length[100]',
+        'pays' => 'required|min_length[2]|max_length[100]',
+        'telephone_contact' => 'permit_empty|min_length[10]|max_length[20]',
     ];
+
+    protected $validationMessages = [
+        'telephone_contact' => [
+            'min_length' => 'Le numéro de téléphone est trop court.'
+        ]
+    ];
+
+    // Récupère les adresses d'un utilisateur
+    public function getAdressesUtilisateur(int $idUtilisateur)
+    {
+        return $this->where('id_utilisateur', $idUtilisateur)
+                    ->orderBy('id_adresse', 'DESC') 
+                    ->findAll();
+    }
 }

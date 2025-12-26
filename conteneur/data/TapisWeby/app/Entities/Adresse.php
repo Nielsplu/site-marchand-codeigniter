@@ -10,23 +10,19 @@ class Adresse extends Entity
     protected $dates   = [];
     protected $casts   = [
         'id_utilisateur' => 'integer',
-        'id_pays'        => 'integer',
+        'id_adresse'     => 'integer',
     ];
 
     ///renvoie l'adresse
     public function getAdresseComplete(): string
     {
-        return $this->attributes['rue'] . ', ' . 
+        $numero = !empty($this->attributes['numero']) ? $this->attributes['numero'] . ' ' : '';
+        
+        return $numero . $this->attributes['rue'] . ', ' . 
                $this->attributes['code_postal'] . ' ' . 
-               $this->attributes['ville'];
+               $this->attributes['ville'] . ' - ' . 
+               strtoupper($this->attributes['pays']);
     }
 
-    //Affiche nom destinataire si different de toi meme
-    public function getNomDestinataire(): string
-    {
-        if (!empty($this->attributes['nom_destinataire'])) {
-            return $this->attributes['nom_destinataire'];
-        }
-        return 'Moi-même';
-    }
+    
 }

@@ -12,16 +12,32 @@ class CommandeModel extends Model
     protected $returnType       = Commande::class;
 
     protected $allowedFields    = [
-        'id_client', 
-        'date_commande', 
-        'total', 
-        'statut',  
-        'adresse_archivee'
+        'id_client',
+        'reference',       
+        'date_commande',
+        'statut',
+        'mode_livraison',  
+        'adresse_liv_rue',  
+        'adresse_liv_cp',   
+        'adresse_liv_ville',
+        'adresse_liv_pays', 
+        'total_ttc',        
+        'frais_port'        
     ];
 
     //Verification
     protected $validationRules = [
-        'total'  => 'required|decimal|greater_than[0]',
-        'statut' => 'in_list[EN_ATTENTE,PAYE,EXPEDIE,LIVRE,ANNULE]',
+        'total_ttc' => 'required|decimal|greater_than[0]',
+        'statut'    => 'in_list[EN_COURS_VALIDATION,PAYEE,EN_PREPARATION,EXPEDIEE,LIVREE,ANNULEE]',
     ];
+
+    // renvoie l'historique des commandes d'un client dans l'ordre décroissant
+    public function getHistoriqueClient(int $idClient)
+    {
+        return $this->where('id_client', $idClient)
+                    ->orderBy('date_commande', 'DESC')
+                    ->findAll();
+    }
+
+    
 }

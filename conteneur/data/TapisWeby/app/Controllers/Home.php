@@ -2,10 +2,16 @@
 
 namespace App\Controllers;
 
+use App\Models\ProduitModel;
+
 class Home extends BaseController
 {
-    public function index(): string
+    public function index()
     {
-        return view('welcome_message');
+        $produitModel = new ProduitModel();
+
+        $data['produits'] = $produitModel->getProduitsAvecImage(6); 
+        
+        return view('accueil', $data);
     }
 }
