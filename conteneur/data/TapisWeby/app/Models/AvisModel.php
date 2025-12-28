@@ -65,4 +65,21 @@ class AvisModel extends Model
                     ->where('id_client', $idClient)
                     ->countAllResults() > 0;
     }
+
+    //Permet de moderer un avis
+    public function modererAvis(int $idAvis, string $statut)
+    {
+        return $this->update($idAvis, ['statut_moderation' => $statut]);
+    }
+
+    //verifie si un client a achete et recu un produit avant de pouvoir le noter
+    public function aAcheteEtRecu(int $idClient, int $idProduit): bool
+    {
+        return $this->db->table('commande')
+            ->join('ligne_commande', 'commande.id_commande = ligne_commande.id_commande')
+            ->where('commande.id_client', $idClient)
+            ->where('ligne_commande.id_produit', $idProduit)
+            ->where('commande.statut', 'LIVREE') 
+            ->countAllResults() > 0;
+    }
 }

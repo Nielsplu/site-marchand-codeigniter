@@ -24,7 +24,7 @@ class PanierModel extends Model
     protected $createdField  = 'date_creation';
     protected $updatedField  = 'date_modification'; 
 
-    
+    // recupere ou cree un panier pour le client
     public function getPanierActif(int $idClient)
     {
         $panier = $this->where('id_client', $idClient)->first();
@@ -40,8 +40,7 @@ class PanierModel extends Model
         return $panier;
     }
 
-    
-    
+    // recupere le contenu
     public function getArticlesPanier($idPanier)
     {
         return $this->db->table('ligne_panier')
@@ -53,6 +52,7 @@ class PanierModel extends Model
                         ->getResult(\App\Entities\LignePanier::class); 
     }
    
+    // recalcule le total 
     public function mettreAJourTotal(int $idPanier)
     {
         $resultat = $this->db->table('ligne_panier')
@@ -65,5 +65,25 @@ class PanierModel extends Model
         $nouveauTotal = $resultat->total_calcule ?? 0;
 
         $this->update($idPanier, ['total' => $nouveauTotal]);
+    }
+
+
+    //pour vider panier
+    public function viderPanier(int $idPanier)
+    {
+        $this->db->table('ligne_panier')->where('id_panier', $idPanier)->delete();
+        
+        return $this->update($idPanier, [
+            'total' => 0,
+            'date_modification' => Time::now()->toDateTimeString()
+        ]);
+    }
+
+     public function supprimerVieuxPaniers(int $jours = 30)
+    {
+        $dateLimite = date('Y-m-d H:i:s', strtotime("-{$jours} days"));
+
+        return $this->where('date_modification <', $dateLimite)
+                    ->delete();
     }
 }

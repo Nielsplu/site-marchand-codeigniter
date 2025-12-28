@@ -43,4 +43,12 @@ class AdresseModel extends Model
                     ->orderBy('id_adresse', 'DESC') 
                     ->findAll();
     }
+
+    // Supprime une adresse d'un utilisateur
+    public function supprimerAdresse(int $idAdresse, int $idUtilisateur)
+    {
+        return $this->where('id_adresse', $idAdresse)
+                    ->where('id_utilisateur', $idUtilisateur)
+                    ->delete();
+    }
 }

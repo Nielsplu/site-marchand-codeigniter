@@ -45,6 +45,7 @@ class InitialiseMarketplace extends Migration
             'date_creation'       => ['type' => 'DATETIME', 'default' => new \CodeIgniter\Database\RawSql('CURRENT_TIMESTAMP')],
         ]);
         $this->forge->addKey('id_utilisateur', true);
+        $this->forge->addKey('statut');
         $this->forge->addUniqueKey('siret');
         $this->forge->addForeignKey('id_utilisateur', 'utilisateur', 'id_utilisateur', 'CASCADE', 'CASCADE');
         $this->forge->createTable('vendeur', true);
@@ -93,8 +94,8 @@ class InitialiseMarketplace extends Migration
             'alias'             => ['type' => 'VARCHAR', 'constraint' => 150],
             'description_courte'=> ['type' => 'VARCHAR', 'constraint' => 255],
             'description_longue'=> ['type' => 'TEXT'],
-            'prix'              => ['type' => 'DECIMAL', 'constraint' => '10,2'],
-            'stock_disponible'  => ['type' => 'INT', 'constraint' => 11],
+            'prix'             => ['type' => 'DECIMAL', 'constraint' => '10,2', 'unsigned' => true], 
+            'stock_disponible' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
             'dimensions'        => ['type' => 'VARCHAR', 'constraint' => 50],
             'matiere'           => ['type' => 'VARCHAR', 'constraint' => 100, 'null' => true],
             'statut_produit'    => ['type' => 'ENUM', 'constraint' => ['EN_ATTENTE_VALIDATION', 'APPROUVE', 'REFUSE', 'HORS_LIGNE', 'NON_DISPONIBLE'], 'default' => 'EN_ATTENTE_VALIDATION'],
@@ -105,6 +106,7 @@ class InitialiseMarketplace extends Migration
         $this->forge->addKey(['statut_produit', 'date_creation']);
         $this->forge->addKey('titre');      
         $this->forge->addKey('prix');  
+        $this->forge->addUniqueKey('alias');
         $this->forge->addForeignKey('id_vendeur', 'vendeur', 'id_utilisateur', 'CASCADE', 'CASCADE');
         $this->forge->addForeignKey('id_categorie', 'categorie', 'id_categorie', 'RESTRICT', 'CASCADE'); 
         $this->forge->createTable('produit', true);
@@ -123,11 +125,11 @@ class InitialiseMarketplace extends Migration
 
         // PANIE
         $this->forge->addField([
-            'id_panier'     => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'auto_increment' => true],
-            'id_client'     => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'unique' => true],
-            'date_creation' => ['type' => 'DATETIME', 'default' => new \CodeIgniter\Database\RawSql('CURRENT_TIMESTAMP')],
-            'date_modification' => ['type' => 'DATETIME', 'default' => new \CodeIgniter\Database\RawSql('CURRENT_TIMESTAMP')],
-            'total'         => ['type' => 'DECIMAL', 'constraint' => '10,2', 'default' => 0.00],
+            'id_panier'         => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'auto_increment' => true],
+            'id_client'         => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'unique' => true],
+            'date_creation'     => ['type' => 'DATETIME', 'default' => new \CodeIgniter\Database\RawSql('CURRENT_TIMESTAMP')],
+            'date_modification' => ['type' => 'DATETIME', 'default' => new \CodeIgniter\Database\RawSql('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP')],
+            'total'             => ['type' => 'DECIMAL', 'constraint' => '10,2', 'default' => 0.00, 'unsigned' => true],
         ]);
         $this->forge->addKey('id_panier', true);
         $this->forge->addForeignKey('id_client', 'client', 'id_utilisateur', 'CASCADE', 'CASCADE');
@@ -138,7 +140,7 @@ class InitialiseMarketplace extends Migration
             'id_ligne'   => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'auto_increment' => true],
             'id_panier'  => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
             'id_produit' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
-            'quantite'   => ['type' => 'INT', 'constraint' => 11],
+            'quantite'   => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
         ]);
         $this->forge->addKey('id_ligne', true);
         $this->forge->addUniqueKey(['id_panier', 'id_produit']);
@@ -158,8 +160,8 @@ class InitialiseMarketplace extends Migration
             'adresse_liv_cp'    => ['type' => 'VARCHAR', 'constraint' => 10],
             'adresse_liv_ville' => ['type' => 'VARCHAR', 'constraint' => 100],
             'adresse_liv_pays'  => ['type' => 'VARCHAR', 'constraint' => 100],
-            'total_ttc'         => ['type' => 'DECIMAL', 'constraint' => '10,2'],
-            'frais_port'        => ['type' => 'DECIMAL', 'constraint' => '10,2'],
+            'total_ttc'         => ['type' => 'DECIMAL', 'constraint' => '10,2','unsigned' => true],
+            'frais_port'        => ['type' => 'DECIMAL', 'constraint' => '10,2','unsigned' => true],
         ]);
         $this->forge->addKey('id_commande', true);
         $this->forge->addForeignKey('id_client', 'client', 'id_utilisateur', 'RESTRICT', 'CASCADE');
@@ -168,11 +170,10 @@ class InitialiseMarketplace extends Migration
         // LIGNE_COMMANDE
         $this->forge->addField([
             'id_ligne_commande'      => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'auto_increment' => true],
-            
             'id_commande'   => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
             'id_produit'    => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
-            'quantite'      => ['type' => 'INT', 'constraint' => 11],
-            'prix_unitaire' => ['type' => 'DECIMAL', 'constraint' => '10,2'],
+            'quantite'      => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true], 
+            'prix_unitaire' => ['type' => 'DECIMAL', 'constraint' => '10,2', 'unsigned' => true],
         ]);
         $this->forge->addKey('id_ligne_commande', true);
         $this->forge->addUniqueKey(['id_commande', 'id_produit']);
@@ -191,8 +192,10 @@ class InitialiseMarketplace extends Migration
             'statut_moderation' => ['type' => 'ENUM', 'constraint' => ['PUBLIE', 'REFUSE'], 'default' => 'PUBLIE'],
         ]);
         $this->forge->addKey('id_avis', true);
+        $this->forge->addKey('id_produit');
         $this->forge->addForeignKey('id_client', 'client', 'id_utilisateur', 'CASCADE', 'CASCADE');
         $this->forge->addForeignKey('id_produit', 'produit', 'id_produit', 'CASCADE', 'CASCADE');
+        $this->forge->addUniqueKey(['id_client', 'id_produit']);
         $this->forge->createTable('avis', true);
 
         $this->db->enableForeignKeyChecks();

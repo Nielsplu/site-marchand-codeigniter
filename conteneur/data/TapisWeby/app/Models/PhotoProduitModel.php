@@ -11,13 +11,44 @@ class PhotoProduitModel extends Model
     protected $primaryKey       = 'id_photo';
     protected $returnType       = PhotoProduit::class;
 
-    protected $allowedFields    = ['id_produit', 'nom_fichier'];
+    protected $allowedFields    = ['id_produit', 'nom_fichier', 'ordre_affichage'];
 
-    // Récupère toutes les images d'un produit dans le bon ordre
+
+
+    // recupere toutes les images pourla fiche produit
     public function getGalerie(int $idProduit)
     {
         return $this->where('id_produit', $idProduit)
                     ->orderBy('ordre_affichage', 'ASC')
                     ->findAll();
     }
+
+    
+    // recupere l'image de couverture
+    public function getImagePrincipale(int $idProduit)
+    {
+        return $this->where('id_produit', $idProduit)
+                    ->orderBy('ordre_affichage', 'ASC') 
+                    ->first();
+    }
+
+    
+    // defini un image principale
+    public function definirPrincipale(int $idPhoto, int $idProduit)
+    {
+        
+        $this->where('id_produit', $idProduit)
+             ->set(['ordre_affichage' => 2])
+             ->update();
+
+        return $this->update($idPhoto, ['ordre_affichage' => 1]);
+    }
+    
+    // Supprime toutes les photos d'un produit 
+    public function supprimerTout(int $idProduit)
+    {
+        return $this->where('id_produit', $idProduit)->delete();
+    }
+
+    
 }

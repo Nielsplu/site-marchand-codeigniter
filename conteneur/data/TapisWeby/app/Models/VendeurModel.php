@@ -11,7 +11,7 @@ class VendeurModel extends Model
     protected $primaryKey       = 'id_utilisateur';
     protected $returnType       = Vendeur::class;
 
-    protected $useAutoIncrement = false;
+    protected $useAutoIncrement = false; 
     
     protected $allowedFields    = [
         'id_utilisateur', 
@@ -22,18 +22,53 @@ class VendeurModel extends Model
         'motif_refus'
     ];
 
-    //Verification
     protected $validationRules = [
         'nom_boutique' => 'required|min_length[3]',
-        'siret'        => 'required|exact_length[14]',
+        'siret'        => 'required|exact_length[14]|is_unique[vendeur.siret,id_utilisateur,{id_utilisateur}]',
         'statut'       => 'in_list[EN_ATTENTE_VALIDATION,VALIDE,REFUSE,SUSPENDU]',
     ];
 
-    // Récupère les vendeurs en attente de validation pour l'admin
-    public function getVendeursEnAttente()
+    protected $validationMessages = [
+        'siret' => [
+            'is_unique' => 'Ce numéro de SIRET est déjà enregistré sur la plateforme.'
+        ]
+    ];
+
+
+    // Récupère le profil complet d'un vendeur avec les infos utilisateur
+    public function getProfilComplet(int $idUtilisateur)
     {
-        return $this->select('id_utilisateur, nom_boutique, siret, date_creation, statut')
+        return $this->select('vendeur.*, utilisateur.email, utilisateur.nom, utilisateur.prenom, utilisateur.date_inscription')
+                    ->join('utilisateur', 'utilisateur.id_utilisateur = vendeur.id_utilisateur')
+                    ->find($idUtilisateur);
+    }
+
+
+    // Récupère les vendeurs en attent
+    public function getVendeursEnAttente(int $perPage = 20)
+    {
+        return $this->select('vendeur.id_utilisateur, vendeur.nom_boutique, vendeur.siret, vendeur.statut, utilisateur.date_inscription, utilisateur.email')
+                    ->join('utilisateur', 'utilisateur.id_utilisateur = vendeur.id_utilisateur') 
                     ->where('statut', 'EN_ATTENTE_VALIDATION')
-                    ->findAll();
+                    ->orderBy('utilisateur.date_inscription', 'ASC')
+                    ->paginate($perPage);
+    }
+
+    //valider vendeur
+    public function validerVendeur(int $idVendeur)
+    {
+        return $this->update($idVendeur, [
+            'statut' => 'VALIDE',
+            'motif_refus' => null
+        ]);
+    }
+
+    // refuser un vendeur avec un motif
+    public function refuserVendeur(int $idVendeur, string $motif)
+    {
+        return $this->update($idVendeur, [
+            'statut' => 'REFUSE',
+            'motif_refus' => $motif
+        ]);
     }
 }

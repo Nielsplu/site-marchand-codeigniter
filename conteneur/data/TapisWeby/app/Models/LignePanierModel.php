@@ -18,7 +18,6 @@ class LignePanierModel extends Model
         'quantite' => 'required|integer|greater_than[0]',
     ];
 
-    // Ajoute un article au panier ou met à jour la quantité si déjà présent dans l pa,nier
     public function ajouterArticle($idPanier, $idProduit, $quantite)
     {
         $ligne = $this->where('id_panier', $idPanier)
@@ -30,10 +29,41 @@ class LignePanierModel extends Model
             return $this->save($ligne); 
         } else {
             return $this->insert([
-                'id_panier' => $idPanier,
+                'id_panier'  => $idPanier,
                 'id_produit' => $idProduit,
-                'quantite' => $quantite
+                'quantite'   => $quantite
             ]);
         }
+    }
+
+    // Définit la quantité exacte 
+    public function modifierQuantite($idPanier, $idProduit, $nouvelleQuantite)
+    {
+        if ($nouvelleQuantite <= 0) {
+            return $this->supprimerArticle($idPanier, $idProduit);
+        }
+
+        return $this->where('id_panier', $idPanier)
+                    ->where('id_produit', $idProduit)
+                    ->set(['quantite' => $nouvelleQuantite])
+                    ->update();
+    }
+
+    // Retire un produit du panier
+    public function supprimerArticle($idPanier, $idProduit)
+    {
+        return $this->where('id_panier', $idPanier)
+                    ->where('id_produit', $idProduit)
+                    ->delete();
+    }
+
+    // Renvoie le nombre total d'articles pour le header
+    public function getNombreArticlesTotal($idPanier): int
+    {
+        $result = $this->selectSum('quantite')
+                       ->where('id_panier', $idPanier)
+                       ->first();
+
+        return (int) ($result->quantite ?? 0);
     }
 }

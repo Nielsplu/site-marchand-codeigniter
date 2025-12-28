@@ -32,13 +32,4 @@ class AdministrateurModel extends Model
                     ->join('utilisateur', 'utilisateur.id_utilisateur = administrateur.id_utilisateur')
                     ->find($id);
     }
-
-    //recuperer un admin par son email pour le login 
-    public function getParEmail(string $email)
-    {
-        return $this->select('administrateur.*, utilisateur.mot_de_passe, utilisateur.email, utilisateur.nom, utilisateur.prenom')
-                    ->join('utilisateur', 'utilisateur.id_utilisateur = administrateur.id_utilisateur')
-                    ->where('utilisateur.email', $email)
-                    ->first();
-    }
 }
