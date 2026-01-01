@@ -12,13 +12,14 @@ class InitialiseMarketplace extends Migration
 
         // UTILISATEUR
         $this->forge->addField([
-            'id_utilisateur'    => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'auto_increment' => true],
-            'email'             => ['type' => 'VARCHAR', 'constraint' => 255],
-            'mot_de_passe'      => ['type' => 'VARCHAR', 'constraint' => 255],
-            'nom'               => ['type' => 'VARCHAR', 'constraint' => 100],
-            'prenom'            => ['type' => 'VARCHAR', 'constraint' => 100],
-            'date_inscription'  => ['type' => 'DATETIME', 'default' => new \CodeIgniter\Database\RawSql('CURRENT_TIMESTAMP')],
-            'role'              => ['type' => 'ENUM', 'constraint' => ['ADMIN', 'VENDEUR', 'CLIENT'], 'default' => 'CLIENT'],
+            'id_utilisateur'   => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'auto_increment' => true],
+            'email'            => ['type' => 'VARCHAR', 'constraint' => 255],
+            'mot_de_passe'     => ['type' => 'VARCHAR', 'constraint' => 255],
+            'nom'              => ['type' => 'VARCHAR', 'constraint' => 100],
+            'prenom'           => ['type' => 'VARCHAR', 'constraint' => 100],
+            'date_inscription' => ['type' => 'DATETIME', 'default' => new \CodeIgniter\Database\RawSql('CURRENT_TIMESTAMP')],
+            'role'             => ['type' => 'ENUM', 'constraint' => ['ADMIN', 'VENDEUR', 'CLIENT'], 'default' => 'CLIENT'],
+            'deleted_at'       => ['type' => 'DATETIME', 'null' => true],
         ]);
         $this->forge->addKey('id_utilisateur', true);
         $this->forge->addUniqueKey('email');
@@ -26,9 +27,9 @@ class InitialiseMarketplace extends Migration
 
         // CLIENT
         $this->forge->addField([
-            'id_utilisateur'    => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
-            'telephone'         => ['type' => 'VARCHAR', 'constraint' => 20, 'null' => true],
-            'date_naissance'    => ['type' => 'DATE', 'null' => true],
+            'id_utilisateur' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
+            'telephone'      => ['type' => 'VARCHAR', 'constraint' => 20, 'null' => true],
+            'date_naissance' => ['type' => 'DATE', 'null' => true],
         ]);
         $this->forge->addKey('id_utilisateur', true);
         $this->forge->addForeignKey('id_utilisateur', 'utilisateur', 'id_utilisateur', 'CASCADE', 'CASCADE');
@@ -36,13 +37,14 @@ class InitialiseMarketplace extends Migration
 
         // VENDEUR
         $this->forge->addField([
-            'id_utilisateur'      => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
-            'nom_boutique'        => ['type' => 'VARCHAR', 'constraint' => 100],
-            'description_boutique'=> ['type' => 'TEXT', 'null' => true],
-            'siret'               => ['type' => 'CHAR', 'constraint' => 14],
-            'statut'              => ['type' => 'ENUM', 'constraint' => ['EN_ATTENTE_VALIDATION', 'VALIDE', 'REFUSE', 'SUSPENDU'], 'default' => 'EN_ATTENTE_VALIDATION'],
-            'motif_refus'         => ['type' => 'TEXT', 'null' => true],
-            'date_creation'       => ['type' => 'DATETIME', 'default' => new \CodeIgniter\Database\RawSql('CURRENT_TIMESTAMP')],
+            'id_utilisateur'       => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
+            'nom_boutique'         => ['type' => 'VARCHAR', 'constraint' => 100],
+            'description_boutique' => ['type' => 'TEXT', 'null' => true],
+            'siret'                => ['type' => 'CHAR', 'constraint' => 14],
+            'statut'               => ['type' => 'ENUM', 'constraint' => ['EN_ATTENTE_VALIDATION', 'VALIDE', 'REFUSE', 'SUSPENDU'], 'default' => 'EN_ATTENTE_VALIDATION'],
+            'motif_refus'          => ['type' => 'TEXT', 'null' => true],
+            'date_creation'        => ['type' => 'DATETIME', 'default' => new \CodeIgniter\Database\RawSql('CURRENT_TIMESTAMP')],
+            'deleted_at'           => ['type' => 'DATETIME', 'null' => true],
         ]);
         $this->forge->addKey('id_utilisateur', true);
         $this->forge->addKey('statut');
@@ -87,28 +89,29 @@ class InitialiseMarketplace extends Migration
 
         // PRODUIT
         $this->forge->addField([
-            'id_produit'        => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'auto_increment' => true],
-            'id_vendeur'        => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
-            'id_categorie'      => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
-            'titre'             => ['type' => 'VARCHAR', 'constraint' => 150],
-            'alias'             => ['type' => 'VARCHAR', 'constraint' => 150],
-            'description_courte'=> ['type' => 'VARCHAR', 'constraint' => 255],
-            'description_longue'=> ['type' => 'TEXT'],
-            'prix'             => ['type' => 'DECIMAL', 'constraint' => '10,2', 'unsigned' => true], 
-            'stock_disponible' => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
-            'dimensions'        => ['type' => 'VARCHAR', 'constraint' => 50],
-            'matiere'           => ['type' => 'VARCHAR', 'constraint' => 100, 'null' => true],
-            'statut_produit'    => ['type' => 'ENUM', 'constraint' => ['EN_ATTENTE_VALIDATION', 'APPROUVE', 'REFUSE', 'HORS_LIGNE', 'NON_DISPONIBLE'], 'default' => 'EN_ATTENTE_VALIDATION'],
-            'date_creation'     => ['type' => 'DATETIME', 'default' => new \CodeIgniter\Database\RawSql('CURRENT_TIMESTAMP')],
-            'motif_refus'       => ['type' => 'TEXT', 'null' => true],
+            'id_produit'         => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'auto_increment' => true],
+            'id_vendeur'         => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
+            'id_categorie'       => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
+            'titre'              => ['type' => 'VARCHAR', 'constraint' => 150],
+            'alias'              => ['type' => 'VARCHAR', 'constraint' => 150],
+            'description_courte' => ['type' => 'VARCHAR', 'constraint' => 255],
+            'description_longue' => ['type' => 'TEXT'],
+            'prix'               => ['type' => 'DECIMAL', 'constraint' => '10,2', 'unsigned' => true],
+            'stock_disponible'   => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
+            'dimensions'         => ['type' => 'VARCHAR', 'constraint' => 50],
+            'matiere'            => ['type' => 'VARCHAR', 'constraint' => 100, 'null' => true],
+            'statut_produit'     => ['type' => 'ENUM', 'constraint' => ['EN_ATTENTE_VALIDATION', 'APPROUVE', 'REFUSE', 'HORS_LIGNE', 'NON_DISPONIBLE'], 'default' => 'EN_ATTENTE_VALIDATION'],
+            'date_creation'      => ['type' => 'DATETIME', 'default' => new \CodeIgniter\Database\RawSql('CURRENT_TIMESTAMP')],
+            'motif_refus'        => ['type' => 'TEXT', 'null' => true],
+            'deleted_at'         => ['type' => 'DATETIME', 'null' => true],
         ]);
         $this->forge->addKey('id_produit', true);
         $this->forge->addKey(['statut_produit', 'date_creation']);
-        $this->forge->addKey('titre');      
-        $this->forge->addKey('prix');  
+        $this->forge->addKey('titre');
+        $this->forge->addKey('prix');
         $this->forge->addUniqueKey('alias');
         $this->forge->addForeignKey('id_vendeur', 'vendeur', 'id_utilisateur', 'CASCADE', 'CASCADE');
-        $this->forge->addForeignKey('id_categorie', 'categorie', 'id_categorie', 'RESTRICT', 'CASCADE'); 
+        $this->forge->addForeignKey('id_categorie', 'categorie', 'id_categorie', 'RESTRICT', 'CASCADE');
         $this->forge->createTable('produit', true);
 
         // PHOTO_PRODUIT
@@ -170,10 +173,10 @@ class InitialiseMarketplace extends Migration
         // LIGNE_COMMANDE
         $this->forge->addField([
             'id_ligne_commande'      => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'auto_increment' => true],
-            'id_commande'   => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
-            'id_produit'    => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
-            'quantite'      => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true], 
-            'prix_unitaire' => ['type' => 'DECIMAL', 'constraint' => '10,2', 'unsigned' => true],
+            'id_commande'            => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
+            'id_produit'             => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
+            'quantite'               => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true], 
+            'prix_unitaire'          => ['type' => 'DECIMAL', 'constraint' => '10,2', 'unsigned' => true],
         ]);
         $this->forge->addKey('id_ligne_commande', true);
         $this->forge->addUniqueKey(['id_commande', 'id_produit']);
@@ -183,12 +186,12 @@ class InitialiseMarketplace extends Migration
 
         // AVIS
         $this->forge->addField([
-            'id_avis'          => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'auto_increment' => true],
-            'id_client'        => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
-            'id_produit'       => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
-            'note'             => ['type' => 'TINYINT', 'constraint' => 1, 'unsigned' => true],
-            'commentaire'      => ['type' => 'TEXT', 'null' => true],
-            'date_publication' => ['type' => 'DATETIME', 'default' => new \CodeIgniter\Database\RawSql('CURRENT_TIMESTAMP')],
+            'id_avis'           => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'auto_increment' => true],
+            'id_client'         => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
+            'id_produit'        => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
+            'note'              => ['type' => 'TINYINT', 'constraint' => 1, 'unsigned' => true],
+            'commentaire'       => ['type' => 'TEXT', 'null' => true],
+            'date_publication'  => ['type' => 'DATETIME', 'default' => new \CodeIgniter\Database\RawSql('CURRENT_TIMESTAMP')],
             'statut_moderation' => ['type' => 'ENUM', 'constraint' => ['PUBLIE', 'REFUSE'], 'default' => 'PUBLIE'],
         ]);
         $this->forge->addKey('id_avis', true);

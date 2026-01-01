@@ -67,30 +67,30 @@ class CommandeModel extends Model
     }
 
     // Total des ventes
-    public function getTotalVentes(): float
+    public function getTotalSales(): float
     {
         $result = $this->selectSum('total_ttc')
-                        ->whereIn('statut', ['PAYEE', 'EN_PREPARATION', 'EXPEDIEE', 'LIVREE'])
-                        ->first();
+                       ->whereIn('statut', ['PAYEE', 'EN_PREPARATION', 'EXPEDIEE', 'LIVREE'])
+                       ->first();
+        
         return $result->total_ttc ?? 0.0;
     }
 
     // Nombre de commandes validées pour les vendeurs
-    public function getNombreCommandes(): int
+    public function countValidOrders(): int
     {
         return $this->whereIn('statut', ['PAYEE', 'EN_PREPARATION', 'EXPEDIEE', 'LIVREE'])
                     ->countAllResults();
     }
 
     // Dernières commandes pour le vendeur
-    public function getCommandesRecente(int $limit = 5)
+    public function getRecentOrders(int $limit = 5)
     {
         return $this->select('commande.*, utilisateur.nom, utilisateur.prenom') 
                     ->join('client', 'client.id_utilisateur = commande.id_client')
                     ->join('utilisateur', 'utilisateur.id_utilisateur = client.id_utilisateur')
                     ->orderBy('date_commande', 'DESC')
-                    ->limit($limit)
-                    ->findAll();
+                    ->findAll($limit);
     }
 
     //pour affichgae 
@@ -116,4 +116,18 @@ class CommandeModel extends Model
         return $data;
     }
     
+    public function getAllOrdersWithClient(int $perPage = 15)
+    {
+        return $this->select('commande.*, utilisateur.nom, utilisateur.prenom') 
+                    ->join('client', 'client.id_utilisateur = commande.id_client')
+                    ->join('utilisateur', 'utilisateur.id_utilisateur = client.id_utilisateur')
+                    ->orderBy('date_commande', 'DESC')
+                    ->paginate($perPage);
+    }
+
+    public function getGlobalTotalAmount(): float
+    {
+        $result = $this->selectSum('total_ttc')->get()->getRow();
+        return (float) ($result->total_ttc ?? 0.0);
+    }
 }

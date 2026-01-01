@@ -26,9 +26,9 @@ class Database extends Config
      */
     public array $default = [
         'DSN'          => '',
-        'hostname'     => 'mysql',
-        'username'     => 'user',
-        'password'     => 'pass',
+        'hostname'     => 'localhost',
+        'username' => 'root',
+        'password' => '',
         'database'     => 'tp',
         'DBDriver'     => 'MySQLi',
         'DBPrefix'     => '',

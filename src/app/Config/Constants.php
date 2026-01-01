@@ -25,6 +25,31 @@ defined('APP_NAMESPACE') || define('APP_NAMESPACE', 'App');
  */
 defined('COMPOSER_PATH') || define('COMPOSER_PATH', ROOTPATH . 'vendor/autoload.php');
 
+// Dossiers d'upload
+defined('PATH_PRODUITS') || define('PATH_PRODUITS', FCPATH . 'uploads/produits/');
+
+// Rôles Utilisateurs
+defined('ROLE_ADMIN')   || define('ROLE_ADMIN', 'ADMIN');
+defined('ROLE_VENDEUR') || define('ROLE_VENDEUR', 'VENDEUR');
+defined('ROLE_CLIENT')  || define('ROLE_CLIENT', 'CLIENT');
+
+// Statuts des Produits
+defined('STATUS_PENDING')  || define('STATUS_PENDING', 'EN_ATTENTE_VALIDATION');
+defined('STATUS_APPROVED') || define('STATUS_APPROVED', 'APPROUVE');
+defined('STATUS_REJECTED') || define('STATUS_REJECTED', 'REFUSE');
+
+// Statuts Vendeurs
+defined('VENDEUR_PENDING') || define('VENDEUR_PENDING', 'EN_ATTENTE_VALIDATION');
+defined('VENDEUR_ACTIVE')  || define('VENDEUR_ACTIVE', 'VALIDE');
+defined('VENDEUR_SUSPEND') || define('VENDEUR_SUSPEND', 'SUSPENDU');
+
+// Statuts Commandes
+defined('ORDER_PENDING')   || define('ORDER_PENDING', 'EN_COURS_VALIDATION');
+defined('ORDER_PREP')      || define('ORDER_PREP', 'EN_PREPARATION');
+defined('ORDER_CANCELLED') || define('ORDER_CANCELLED', 'ANNULEE');
+defined('ORDER_PAID')      || define('ORDER_PAID', 'PAYEE');
+defined('ORDER_SHIPPED')   || define('ORDER_SHIPPED', 'EXPEDIEE');
+defined('ORDER_DELIVERED') || define('ORDER_DELIVERED', 'LIVREE');
 /*
  |--------------------------------------------------------------------------
  | Timing Constants

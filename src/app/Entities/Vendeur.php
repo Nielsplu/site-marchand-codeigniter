@@ -6,7 +6,11 @@ use CodeIgniter\Entity\Entity;
 
 class Vendeur extends Entity
 {
-    protected $dates = ['date_creation'];
+    protected $dates = [
+        'date_creation',
+        'deleted_at'
+    ];
+    
     //converstion automatique 
     protected $casts   = [
         'id_utilisateur' => 'integer',

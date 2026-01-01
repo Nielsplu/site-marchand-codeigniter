@@ -12,6 +12,9 @@ class VendeurModel extends Model
     protected $returnType       = Vendeur::class;
 
     protected $useAutoIncrement = false; 
+
+    protected $useSoftDeletes   = true; 
+    protected $deletedField     = 'deleted_at';
     
     protected $allowedFields    = [
         'id_utilisateur', 
@@ -19,7 +22,8 @@ class VendeurModel extends Model
         'description_boutique', 
         'siret', 
         'statut', 
-        'motif_refus'
+        'motif_refus',
+        'deleted_at'
     ];
 
     protected $validationRules = [
@@ -70,5 +74,11 @@ class VendeurModel extends Model
             'statut' => 'REFUSE',
             'motif_refus' => $motif
         ]);
+    }
+
+    //Compte les vendeurs en attente
+    public function countVendeursEnAttente()
+    {
+        return $this->where('statut', 'EN_ATTENTE_VALIDATION')->countAllResults();
     }
 }

@@ -11,16 +11,29 @@ class ProduitModel extends Model
     protected $primaryKey       = 'id_produit';
     protected $returnType       = Produit::class;
 
+    protected $useSoftDeletes   = true; 
+    protected $deletedField     = 'deleted_at';
+
     protected $allowedFields = [
-        'id_vendeur', 'id_categorie', 'titre', 'alias',
-        'description_courte', 'description_longue', 'prix',
-        'stock_disponible', 'dimensions', 'matiere',
-        'statut_produit', 'date_creation', 'motif_refus'
+        'id_vendeur',
+        'id_categorie', 
+        'titre', 
+        'alias',
+        'description_courte', 
+        'description_longue', 
+        'prix',
+        'stock_disponible', 
+        'dimensions', 
+        'matiere',
+        'statut_produit', 
+        'date_creation', 
+        'motif_refus',
+        'deleted_at'
     ];
 
     protected $useTimestamps = true;
     protected $createdField  = 'date_creation';
-    protected $updatedField  = null;
+    protected $updatedField  = '';
 
     protected $beforeInsert = ['genererAlias'];
     protected $beforeUpdate = ['genererAlias'];
@@ -125,13 +138,39 @@ class ProduitModel extends Model
     }
 
     public function getProduitsAvecImage(int $limit = 6)
-{
-    return $this->select('produit.*, photo_produit.nom_fichier as image')
-                ->join('photo_produit', 'photo_produit.id_produit = produit.id_produit AND photo_produit.ordre_affichage = 1', 'left')
-                ->where('produit.statut_produit', 'APPROUVE')
-                ->orderBy('produit.date_creation', 'DESC')
-                ->findAll($limit); 
-}
+    {
+        return $this->select('produit.*, photo_produit.nom_fichier as image')
+                    ->join('photo_produit', 'photo_produit.id_produit = produit.id_produit AND photo_produit.ordre_affichage = 1', 'left')
+                    ->where('produit.statut_produit', 'APPROUVE')
+                    ->orderBy('produit.date_creation', 'DESC')
+                    ->findAll($limit); 
+    }
+    
+    public function getToutAvecVendeur(int $perPage = 15)
+    {
+        return $this->select('produit.*, vendeur.nom_boutique')
+                    ->join('vendeur', 'vendeur.id_utilisateur = produit.id_vendeur') 
+                    ->orderBy('date_creation', 'DESC')
+                    ->paginate($perPage);
+    }
+
+    //Valider un produit
+    public function validerProduit(int $idProduit)
+    {
+        return $this->update($idProduit, [
+            'statut_produit' => 'APPROUVE',
+            'motif_refus'    => null 
+        ]);
+    }
+
+    //Refuser un produit avec motif
+    public function refuserProduit(int $idProduit, string $motif)
+    {
+        return $this->update($idProduit, [
+            'statut_produit' => 'REFUSE',
+            'motif_refus'    => $motif
+        ]);
+    }
 
     
     //Cree l'alias a partir du titre
@@ -141,5 +180,11 @@ class ProduitModel extends Model
             $data['data']['alias'] = url_title($data['data']['titre'], '-', true);
         }
         return $data;
+    }
+
+    //Compte les produits en attente
+    public function countProduitsEnAttente()
+    {
+        return $this->where('statut_produit', 'EN_ATTENTE_VALIDATION')->countAllResults();
     }
 }

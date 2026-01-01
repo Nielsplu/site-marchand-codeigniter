@@ -11,10 +11,18 @@ class Utilisateur extends Entity
     use DateTrait;
     use ImageTrait;
 
-    protected $dates = ['date_inscription'];
+    protected $dates = [
+        'date_inscription',
+        'deleted_at'
+    ];
     
     
+    public function setDateInscription(string $date)
+    {
+        $this->attributes['date_inscription'] = ($date === '-' || empty($date)) ? null : $date;
 
+        return $this;
+    }
     //Cette fonction crypte mdp
     public function setMotDePasse(string $motDePasse)
     {   

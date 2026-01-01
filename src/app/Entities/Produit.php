@@ -11,7 +11,11 @@ class Produit extends Entity
     use PrixTrait;
     use ImageTrait;
 
-    protected $dates = ['date_creation', 'date_modification'];
+    protected $dates = [
+        'date_creation', 
+        'date_modification',
+        'deleted_at'
+    ];
 
     protected $casts = [
         'id_produit'       => 'integer',
