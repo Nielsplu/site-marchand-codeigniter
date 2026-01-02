@@ -25,6 +25,7 @@ class Dashboard extends BaseController
 
     public function index()
     {
+        
         $nbVendeursAttente = $this->vendeurModel->countVendeursEnAttente();
         $nbProduitsAttente = $this->produitModel->countProduitsEnAttente();
         
@@ -49,17 +50,16 @@ class Dashboard extends BaseController
         }
 
         $data = [
-            'titre' => 'Tableau de Bord',
-            'nbUtilisateurs'    => $this->userModel->countAll(),
-            'nbVendeursAttente' => $nbVendeursAttente,
-            'nbProduitsAttente' => $nbProduitsAttente,
-            'nbCommandes'       => $this->commandeModel->countValidOrders(), 
-            'chiffreAffaires'   => $this->commandeModel->getTotalSales(),
+            'titre'              => 'Tableau de Bord',
+            'nbUtilisateurs'     => $this->userModel->countAll(),
+            'nbVendeursAttente'  => $nbVendeursAttente,
+            'nbProduitsAttente'  => $nbProduitsAttente,
+            'nbCommandes'        => $this->commandeModel->countValidOrders(), 
+            'chiffreAffaires'    => $this->commandeModel->getTotalSales(),
             'derniersInscrits'   => $derniersInscrits,
             'dernieresCommandes' => $dernieresCommandes,
             'lienModeration'     => $lienModeration 
         ];
-
         return view('admin/dashboard', $data);
     }
 

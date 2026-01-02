@@ -43,9 +43,6 @@ class Produits extends BaseController
     {
         $reason = trim((string)$this->request->getVar('motif'));
 
-        if ($this->request->getMethod() !== 'post' && empty($reason)) {
-            
-        }
 
         if (!$this->produitModel->find($id)) {
             return redirect()->back()->with('error', 'Produit introuvable.');

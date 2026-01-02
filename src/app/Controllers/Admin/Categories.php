@@ -57,7 +57,7 @@ class Categories extends BaseController
     }
 
     // Sauvegarde une nouvelle categorie ou la mettre a jour 
-    public function save()
+    public function update()
     {
         $id = $this->request->getPost('id_categorie');
         
