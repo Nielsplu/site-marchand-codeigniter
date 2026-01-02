@@ -62,7 +62,7 @@
                                 
                                 <a href="<?= site_url('admin/categories/supprimer/' . $cat->id_categorie) ?>" 
                                    class="text-xs font-bold uppercase tracking-wide text-red-400 hover:text-red-600 transition border border-transparent hover:border-red-100 hover:bg-red-50 px-3 py-1.5 rounded"
-                                   onclick="return confirm('Suppression irréversible ?')">
+                                   >
                                    Supprimer
                                 </a>
                             </div>

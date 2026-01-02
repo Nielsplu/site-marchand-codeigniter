@@ -33,7 +33,7 @@ defined('ROLE_ADMIN')   || define('ROLE_ADMIN', 'ADMIN');
 defined('ROLE_VENDEUR') || define('ROLE_VENDEUR', 'VENDEUR');
 defined('ROLE_CLIENT')  || define('ROLE_CLIENT', 'CLIENT');
 
-// Statuts des Produits
+// Statuts des Produits 
 defined('STATUS_PENDING')  || define('STATUS_PENDING', 'EN_ATTENTE_VALIDATION');
 defined('STATUS_APPROVED') || define('STATUS_APPROVED', 'APPROUVE');
 defined('STATUS_REJECTED') || define('STATUS_REJECTED', 'REFUSE');
@@ -50,6 +50,7 @@ defined('ORDER_CANCELLED') || define('ORDER_CANCELLED', 'ANNULEE');
 defined('ORDER_PAID')      || define('ORDER_PAID', 'PAYEE');
 defined('ORDER_SHIPPED')   || define('ORDER_SHIPPED', 'EXPEDIEE');
 defined('ORDER_DELIVERED') || define('ORDER_DELIVERED', 'LIVREE');
+
 /*
  |--------------------------------------------------------------------------
  | Timing Constants
