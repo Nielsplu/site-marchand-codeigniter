@@ -16,6 +16,7 @@ class CategorieModel extends Model
     protected $validationRules  = [
         'nom'   => 'required|min_length[3]|max_length[100]|is_unique[categorie.nom,id_categorie,{id_categorie}]',
         'alias' => 'is_unique[categorie.alias,id_categorie,{id_categorie}]',
+        'id_categorie' => 'permit_empty|is_natural_no_zero',
     ];
 
     protected $beforeInsert = ['genererAlias'];

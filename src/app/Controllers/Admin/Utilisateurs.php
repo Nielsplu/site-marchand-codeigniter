@@ -3,28 +3,40 @@
 namespace App\Controllers\Admin;
 
 use App\Controllers\BaseController;
-use App\Models\UtilisateurModel;
 use App\Models\VendeurModel;
+use App\Models\UtilisateurModel;
+use App\Models\ProduitModel;
 
 class Utilisateurs extends BaseController
 {
-    protected $userModel;
-    protected $vendeurModel; 
+    protected $vendeurModel;
+    protected $utilisateurModel;
+    protected $produitModel; 
 
     public function __construct()
     {
-        $this->userModel = new UtilisateurModel();
-        $this->vendeurModel = new VendeurModel();
+        $this->vendeurModel     = new VendeurModel();
+        $this->utilisateurModel = new UtilisateurModel();
+        $this->produitModel     = new ProduitModel();
     }
 
-    //Liste des  vendeurs en attente
     public function index()
     {
+        $roleFilter = $this->request->getGet('role');
+
         $data = [
-            'titre' => 'Gestion des Vendeurs',
-            'vendeursEnAttente' => $this->vendeurModel->getVendeursEnAttente(),
-            'tousLesUtilisateurs' => $this->userModel->asObject('stdClass')->orderBy('date_inscription', 'DESC')->paginate(20),
-            'pager' => $this->userModel->pager
+            'titre' => 'Gestion des Utilisateurs',
+            
+            'vendeursEnAttente'   => $this->vendeurModel->getVendeursEnAttente(5), 
+            
+            'tousLesUtilisateurs' => $this->utilisateurModel->getAllUtilisateursPaginated(10, $roleFilter),
+            
+            'pagerVendeurs'       => $this->vendeurModel->pager, 
+            'pagerUsers'          => $this->utilisateurModel->pager,
+            
+            'nbVendeursAttente'   => $this->vendeurModel->countVendeursEnAttente(),
+            'nbProduitsAttente'   => $this->produitModel->countProduitsEnAttente(),
+            'roleActuel'          => $roleFilter 
         ];
 
         return view('admin/utilisateurs/index', $data);

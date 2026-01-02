@@ -46,8 +46,9 @@ class Utilisateur extends Entity
         return isset($this->attributes['role']) && $this->attributes['role'] === 'VENDEUR';
     }
 
-    public function getDateInscription(): string
+    public function getDateInscriptionFormatee()
     {
-        return $this->formaterDate($this->date_creation, false); 
+        return $this->formaterDate($this->attributes['date_inscription'] ?? null, false); 
     }
+    
 }

@@ -28,14 +28,14 @@ $routes->group('admin', ['namespace' => 'App\Controllers\Admin'], function ($rou
     $routes->get('dashboard', 'Dashboard::index');
 
     $routes->group('commandes', function ($routes) {
-        $routes->get('/', 'Dashboard::allOrders');
-        $routes->get('detail/(:num)', 'Dashboard::orderDetail/$1');
+        $routes->get('/', 'Commandes::index'); 
+        $routes->get('detail/(:num)', 'Commandes::detail/$1');
     });
 
     $routes->group('categories', function ($routes) {
         $routes->get('/', 'Categories::index');
         $routes->get('ajouter', 'Categories::create');
-        $routes->post('sauvegarder', 'Categories::save');
+        $routes->post('sauvegarder', 'Categories::update');
         $routes->get('editer/(:num)', 'Categories::edit/$1');
         $routes->get('supprimer/(:num)', 'Categories::delete/$1');
     });
@@ -52,6 +52,12 @@ $routes->group('admin', ['namespace' => 'App\Controllers\Admin'], function ($rou
         $routes->get('valider/(:num)', 'Utilisateurs::approveVendor/$1');
         $routes->post('refuser/(:num)', 'Utilisateurs::rejectVendor/$1');
         $routes->get('supprimer/(:num)', 'Utilisateurs::delete/$1');
+    });
+
+    $routes->group('avis', function ($routes) {
+        $routes->get('/', 'Avis::index');
+        $routes->get('statut/(:num)/(:segment)', 'Avis::changerStatut/$1/$2');
+        $routes->get('supprimer/(:num)', 'Avis::supprimer/$1');
     });
 });
 

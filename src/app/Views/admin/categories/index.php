@@ -1,116 +1,82 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title><?= esc($titre) ?></title>
-    <link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        cream: '#fdfcf8',
-                        accent: '#b4690e',
-                        'accent-light': '#d98d2e',
-                        primary: '#111827',
-                        muted: '#64748b',
-                        border: '#eef2f6'
-                    },
-                    fontFamily: {
-                        sans: ['Onest', 'sans-serif'],
-                        serif: ['Playfair Display', 'serif'],
-                    },
-                    borderRadius: {
-                        'xl': '16px',
-                    }
-                }
-            }
-        }
-    </script>
-</head>
-<body class="bg-cream text-primary font-sans antialiased h-screen flex overflow-hidden">
+<?= $this->extend('admin/layout/base') ?>
 
-    <aside class="w-64 bg-white border-r border-border flex flex-col shadow-lg z-20">
-        <div class="h-24 flex items-center px-8 border-b border-border">
-            <span class="font-serif text-2xl font-bold text-primary">
-                <span class="text-accent">Admin</span>Market
+<?= $this->section('header') ?>
+    <?php 
+    $headerActions = '
+        <a href="'. site_url('/') .'" class="text-xs font-bold text-muted hover:text-primary transition uppercase tracking-wide mr-4">Retour au site</a>
+        <a href="'. site_url('admin/categories/ajouter') .'" class="group flex items-center gap-2 px-5 py-2.5 bg-primary text-white rounded-full hover:bg-accent transition-all text-sm font-bold shadow-lg shadow-primary/30 hover:shadow-accent/30">
+            <span>+ Nouvelle Catégorie</span>
+        </a>
+    ';
+    ?>
+    
+    <?= view('admin/partials/header', [
+        'title'    => 'Catégories',
+        'subtitle' => 'Organisation du catalogue',
+        'action'   => $headerActions
+    ]) ?>
+<?= $this->endSection() ?>
+
+<?= $this->section('content') ?>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-border overflow-hidden flex flex-col">
+        
+        <div class="px-8 py-6 border-b border-border bg-gray-50/30 flex justify-between items-center">
+            <h2 class="font-serif font-bold text-xl text-primary">Liste des catégories</h2>
+            
+            <span class="bg-gray-100 text-muted text-[10px] px-3 py-1 rounded-full uppercase font-bold tracking-tighter border border-border">
+                Total : <?= $pager->getTotal() ?>
             </span>
         </div>
-        <nav class="flex-1 px-4 py-6 space-y-2">
-            <a href="<?= site_url('admin') ?>" class="flex items-center gap-3 px-4 py-3 text-muted hover:bg-cream hover:text-accent rounded-xl transition-all">
-                📊 Tableau de bord
-            </a>
-            <a href="<?= site_url('admin/categories') ?>" class="flex items-center gap-3 px-4 py-3 bg-cream text-accent font-semibold rounded-xl transition-all shadow-sm">
-                🏷️ Catégories
-            </a>
-            <a href="<?= site_url('admin/produits') ?>" class="flex items-center gap-3 px-4 py-3 text-muted hover:bg-cream hover:text-accent rounded-xl transition-all">
-                📦 Produits
-            </a>
-            <a href="<?= site_url('admin/utilisateurs') ?>" class="flex items-center gap-3 px-4 py-3 text-muted hover:bg-cream hover:text-accent rounded-xl transition-all">
-                👥 Utilisateurs
-            </a>
-        </nav>
-        <div class="p-4 border-t border-border">
-            <a href="<?= site_url('logout') ?>" class="flex items-center justify-center gap-2 w-full py-3 text-red-500 hover:bg-red-50 rounded-xl transition-all font-medium">
-                Déconnexion
-            </a>
-        </div>
-    </aside>
 
-    <main class="flex-1 flex flex-col h-screen overflow-hidden relative">
-        <header class="h-24 bg-white/80 backdrop-blur-md border-b border-border flex justify-between items-center px-8 sticky top-0 z-10">
-            <div>
-                <h1 class="font-serif text-3xl font-bold text-primary">Catégories</h1>
-                <p class="text-muted text-sm mt-1">Gérez l'organisation de votre catalogue</p>
-            </div>
-            <div class="flex items-center gap-4">
-                <a href="<?= site_url('/') ?>" class="text-sm font-medium text-muted hover:text-primary transition">Retour au site</a>
-                <a href="<?= site_url('admin/categories/ajouter') ?>" class="bg-primary hover:bg-gray-800 text-white px-6 py-3 rounded-full font-semibold shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1">
-                    + Nouvelle Catégorie
-                </a>
-            </div>
-        </header>
-
-        <div class="flex-1 overflow-y-auto p-8">
-            
-            <?php if (session()->getFlashdata('success')): ?>
-                <div class="bg-green-50 border border-green-200 text-green-800 px-6 py-4 rounded-xl mb-6 flex items-center gap-3">
-                    ✅ <?= session()->getFlashdata('success') ?>
-                </div>
-            <?php endif; ?>
-
-            <div class="bg-white rounded-xl shadow-sm border border-border overflow-hidden">
-                <table class="w-full text-left">
-                    <thead class="bg-gray-50 text-xs uppercase text-muted font-semibold tracking-wider">
-                        <tr>
-                            <th class="px-6 py-4">Nom de la catégorie</th>
-                            <th class="px-6 py-4">Lien (Slug)</th>
-                            <th class="px-6 py-4 text-right">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-border">
-                        <?php foreach ($categories as $cat): ?>
-                        <tr class="hover:bg-cream transition-colors group">
-                            <td class="px-6 py-4">
-                                <span class="font-serif text-lg font-semibold text-primary"><?= esc($cat->nom) ?></span>
-                            </td>
-                            <td class="px-6 py-4 text-muted italic text-sm">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead class="bg-white text-[10px] uppercase text-muted font-bold border-b border-border tracking-widest">
+                    <tr>
+                        <th class="px-8 py-5">Nom de la catégorie</th>
+                        <th class="px-8 py-5">Lien (Slug)</th>
+                        <th class="px-8 py-5 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-border">
+                    <?php foreach ($categories as $cat): ?>
+                    <tr class="hover:bg-cream transition-colors group">
+                        <td class="px-8 py-5">
+                            <span class="font-serif text-lg font-bold text-primary group-hover:text-accent transition-colors">
+                                <?= esc($cat->nom) ?>
+                            </span>
+                        </td>
+                        
+                        <td class="px-8 py-5">
+                            <span class="px-3 py-1.5 bg-gray-50 border border-border rounded-lg text-xs text-muted font-mono">
                                 /<?= esc($cat->alias) ?>
-                            </td>
-                            <td class="px-6 py-4 text-right space-x-4">
-                                <a href="<?= site_url('admin/categories/editer/' . $cat->id_categorie) ?>" class="text-accent font-medium hover:underline">Modifier</a>
-                                <a href="<?= site_url('admin/categories/supprimer/' . $cat->id_categorie) ?>" 
-                                   class="text-red-400 hover:text-red-600 font-medium hover:underline"
-                                   onclick="return confirm('Suppression irréversible ?')">Supprimer</a>
-                            </td>
-                        </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </main>
+                            </span>
+                        </td>
 
-</body>
-</html>
+                        <td class="px-8 py-5 text-right">
+                            <div class="flex items-center justify-end gap-3">
+                                <a href="<?= site_url('admin/categories/editer/' . $cat->id_categorie) ?>" 
+                                   class="text-xs font-bold uppercase tracking-wide text-muted hover:text-accent transition border border-transparent hover:border-border px-3 py-1.5 rounded">
+                                   Modifier
+                                </a>
+                                
+                                <a href="<?= site_url('admin/categories/supprimer/' . $cat->id_categorie) ?>" 
+                                   class="text-xs font-bold uppercase tracking-wide text-red-400 hover:text-red-600 transition border border-transparent hover:border-red-100 hover:bg-red-50 px-3 py-1.5 rounded"
+                                   onclick="return confirm('Suppression irréversible ?')">
+                                   Supprimer
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="p-6 border-t border-border flex justify-center bg-gray-50/30">
+            <?= $pager->links('default', 'tailwind') ?>
+        </div>
+
+    </div>
+
+<?= $this->endSection() ?>

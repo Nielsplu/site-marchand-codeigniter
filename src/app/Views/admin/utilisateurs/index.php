@@ -1,128 +1,114 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title><?= esc($titre) ?></title>
-    <link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: { cream: '#fdfcf8', accent: '#b4690e', primary: '#111827', muted: '#64748b', border: '#eef2f6' },
-                    fontFamily: { sans: ['Onest', 'sans-serif'], serif: ['Playfair Display', 'serif'] },
-                    borderRadius: { 'xl': '16px' }
-                }
-            }
-        }
-    </script>
-</head>
-<body class="bg-cream text-primary font-sans antialiased h-screen flex overflow-hidden">
+<?= $this->extend('admin/layout/base') ?>
 
-    <aside class="w-64 bg-white border-r border-border flex flex-col shadow-lg z-20">
-        <div class="h-24 flex items-center px-8 border-b border-border">
-            <span class="font-serif text-2xl font-bold text-primary"><span class="text-accent">Admin</span>Market</span>
-        </div>
-        <nav class="flex-1 px-4 py-6 space-y-2">
-            <a href="<?= site_url('admin') ?>" class="flex items-center gap-3 px-4 py-3 text-muted hover:bg-cream hover:text-accent rounded-xl transition-all">📊 Tableau de bord</a>
-            <a href="<?= site_url('admin/categories') ?>" class="flex items-center gap-3 px-4 py-3 text-muted hover:bg-cream hover:text-accent rounded-xl transition-all">🏷️ Catégories</a>
-            <a href="<?= site_url('admin/produits') ?>" class="flex items-center gap-3 px-4 py-3 text-muted hover:bg-cream hover:text-accent rounded-xl transition-all">📦 Produits</a>
-            <a href="<?= site_url('admin/utilisateurs') ?>" class="flex items-center gap-3 px-4 py-3 bg-cream text-accent font-semibold rounded-xl transition-all shadow-sm">👥 Utilisateurs</a>
-        </nav>
-        <div class="p-4 border-t border-border"><a href="<?= site_url('logout') ?>" class="flex items-center justify-center gap-2 w-full py-3 text-red-500 hover:bg-red-50 rounded-xl transition-all font-medium">Déconnexion</a></div>
-    </aside>
+<?= $this->section('header') ?>
+    <?= view('admin/partials/header', [
+        'title'    => 'Utilisateurs',
+        'subtitle' => 'Gérez les comptes clients et vendeurs',
+        'action'   => '<a href="'. site_url('/') .'" class="text-xs font-bold text-muted hover:text-primary transition uppercase tracking-wide mr-4">Retour au site</a>'
+    ]) ?>
+<?= $this->endSection() ?>
 
-    <main class="flex-1 flex flex-col h-screen overflow-hidden">
-        <header class="h-24 bg-white/80 backdrop-blur-md border-b border-border flex justify-between items-center px-8 sticky top-0 z-10">
-            <div>
-                <h1 class="font-serif text-3xl font-bold text-primary">Utilisateurs</h1>
-                <p class="text-muted text-sm mt-1">Gérez les comptes clients et vendeurs</p>
+<?= $this->section('content') ?>
+
+    <?php if (!empty($vendeursEnAttente)): ?>
+    <div class="bg-white rounded-2xl shadow-md border-2 border-orange-100 overflow-hidden relative mb-8">
+        <div class="bg-orange-50/50 px-8 py-4 border-b border-orange-100 flex items-center gap-3">
+            <div class="relative flex h-3 w-3">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-3 w-3 bg-orange-500"></span>
             </div>
-            <a href="<?= site_url('/') ?>" class="text-sm font-medium text-muted hover:text-primary">Retour au site</a>
-        </header>
-
-        <div class="flex-1 overflow-y-auto p-8 space-y-8">
-
-            <?php if (session()->getFlashdata('success')): ?>
-                <div class="bg-green-50 text-green-800 px-6 py-4 rounded-xl border border-green-200">✅ <?= session()->getFlashdata('success') ?></div>
-            <?php endif; ?>
-            <?php if (session()->getFlashdata('warning')): ?>
-                <div class="bg-orange-50 text-orange-800 px-6 py-4 rounded-xl border border-orange-200">⚠️ <?= session()->getFlashdata('warning') ?></div>
-            <?php endif; ?>
-
-            <?php if (!empty($vendeursEnAttente)): ?>
-            <div class="bg-white rounded-xl shadow-md border-2 border-orange-100 overflow-hidden">
-                <div class="bg-orange-50 px-6 py-4 border-b border-orange-100 flex items-center gap-2">
-                    <span>⚠️</span> <h3 class="font-bold text-orange-800">Candidatures Vendeurs</h3>
+            <h3 class="font-serif font-bold text-lg text-orange-800">Candidatures Vendeurs (<?= $nbVendeursAttente ?>)</h3>
+        </div>
+        
+        <div class="p-8 grid gap-6">
+            <?php foreach ($vendeursEnAttente as $vendeur): ?>
+            <div class="flex flex-col xl:flex-row items-start gap-6 p-4 border border-border rounded-xl hover:shadow-lg transition-all bg-white group">
+                <div class="w-24 h-24 flex-shrink-0 bg-purple-50 rounded-lg overflow-hidden border border-purple-100 flex items-center justify-center text-purple-300 group-hover:text-purple-500 group-hover:border-purple-300 transition-all">
+                    <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                    </svg>
                 </div>
-                <div class="p-6">
-                    <table class="w-full text-left">
-                        <thead>
-                            <tr class="text-xs uppercase text-orange-800 border-b border-orange-100">
-                                <th class="pb-3 pl-2">Boutique</th>
-                                <th class="pb-3">SIRET</th>
-                                <th class="pb-3">Email</th>
-                                <th class="pb-3">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-orange-50">
-                            <?php foreach ($vendeursEnAttente as $vendeur): ?>
-                            <tr>
-                                <td class="py-4 pl-2 font-bold text-primary"><?= esc($vendeur->nom_boutique) ?></td>
-                                <td class="py-4 font-mono text-muted"><?= esc($vendeur->siret) ?></td>
-                                <td class="py-4 text-sm text-muted"><?= esc($vendeur->email) ?></td>
-                                <td class="py-4 flex gap-2">
-                                    <a href="<?= site_url('admin/utilisateurs/valider/' . $vendeur->id_utilisateur) ?>" class="bg-green-600 hover:bg-green-700 text-white px-3 py-1.5 rounded-lg text-sm font-bold shadow transition" onclick="return confirm('Valider ce vendeur ?')">Accepter</a>
-                                    <form action="<?= site_url('admin/utilisateurs/refuser/' . $vendeur->id_utilisateur) ?>" method="post" class="flex gap-2">
-                                        <?= csrf_field() ?>
-                                        <input type="text" name="motif" class="px-2 py-1.5 border border-border rounded-lg text-sm w-32 focus:ring-1 focus:ring-red-300" placeholder="Motif..." required>
-                                        <button type="submit" class="bg-red-50 text-red-600 hover:bg-red-100 px-3 py-1.5 rounded-lg text-sm font-bold border border-red-100 transition">Refuser</button>
-                                    </form>
-                                </td>
-                            </tr>
-                            <?php endforeach; ?>
-                        </tbody>
-                    </table>
+
+                <div class="flex-1 w-full pt-1">
+                    <h4 class="font-serif text-xl font-bold text-primary group-hover:text-accent transition-colors"><?= esc($vendeur->nom_boutique) ?></h4>
+                    <div class="flex flex-wrap gap-4 mt-2 text-sm text-muted">
+                        <span class="flex items-center gap-1 bg-gray-50 px-2 py-1 rounded border border-gray-100"> 
+                            <span class="text-xs font-bold uppercase tracking-wider">SIRET :</span>
+                            <span class="font-mono text-primary"><?= esc($vendeur->siret) ?></span>
+                        </span>
+                        <span class="flex items-center gap-1"> 
+                            <svg class="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                            <?= esc($vendeur->email) ?>
+                        </span>
+                        <span class="flex items-center gap-1 text-xs">Inscrit le <?= date('d/m/Y', strtotime($vendeur->date_inscription)) ?></span>
+                    </div>
+                    <p class="text-sm text-gray-500 mt-3 italic border-l-2 border-gray-200 pl-3">"Candidature en attente de validation manuelle."</p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center gap-2 w-full xl:w-auto mt-2 xl:mt-0">
+                    <a href="<?= site_url('admin/utilisateurs/approveVendor/' . $vendeur->id_utilisateur) ?>" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-bold shadow-md hover:shadow-lg transition w-full sm:w-auto text-center text-sm" onclick="return confirm('Valider ce vendeur ?')">Accepter</a>
+                    <form action="<?= site_url('admin/utilisateurs/rejectVendor/' . $vendeur->id_utilisateur) ?>" method="post" class="flex gap-2 w-full sm:w-auto">
+                        <?= csrf_field() ?>
+                        <input type="text" name="motif" class="flex-1 px-3 py-2 border border-border rounded-lg text-sm focus:ring-2 focus:ring-red-200 outline-none min-w-[150px]" placeholder="Motif..." required>
+                        <button type="submit" class="bg-white text-red-600 border border-red-200 hover:bg-red-50 px-4 py-2 rounded-lg font-bold transition text-sm">Refuser</button>
+                    </form>
                 </div>
             </div>
-            <?php endif; ?>
-
-            <div class="bg-white rounded-xl shadow-sm border border-border overflow-hidden">
-                <div class="px-6 py-4 bg-gray-50 border-b border-border font-bold text-muted uppercase text-xs tracking-wider">Annuaire Complet</div>
-                <table class="w-full text-left">
-                    <thead class="bg-white border-b border-border">
-                        <tr class="text-xs uppercase text-muted">
-                            <th class="px-6 py-3">Identité</th>
-                            <th class="px-6 py-3">Email</th>
-                            <th class="px-6 py-3">Rôle</th>
-                            <th class="px-6 py-3">Date</th>
-                            <th class="px-6 py-3">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-border text-sm">
-                        <?php foreach ($tousLesUtilisateurs as $user): ?>
-                        <tr class="hover:bg-cream transition-colors">
-                            <td class="px-6 py-4 font-semibold text-primary"><?= esc($user->nom) ?> <?= esc($user->prenom) ?></td>
-                            <td class="px-6 py-4 text-muted"><?= esc($user->email) ?></td>
-                            <td class="px-6 py-4">
-                                <?php if($user->role === 'VENDEUR'): ?>
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">Vendeur</span>
-                                <?php else: ?>
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">Client</span>
-                                <?php endif; ?>
-                            </td>
-                            <td class="px-6 py-4 text-muted"><?= date('d/m/Y', strtotime($user->date_inscription)) ?></td>
-                            <td class="px-6 py-4">
-                                <a href="<?= site_url('admin/utilisateurs/supprimer/' . $user->id_utilisateur) ?>" class="text-red-400 hover:text-red-600 font-bold" onclick="return confirm('Supprimer ?')">🗑️</a>
-                            </td>
-                        </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-                <div class="p-4 bg-gray-50 flex justify-center"><?= $pager->links() ?></div>
-            </div>
-
+            <?php endforeach; ?>
         </div>
-    </main>
-</body>
-</html>
+        <div class="p-6 border-t border-border flex justify-center bg-gray-50/30">
+            <?= $pagerVendeurs->links('vendeurs', 'tailwind') ?>
+        </div>
+    </div>
+    <?php endif; ?>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-border overflow-hidden flex flex-col">
+        <div class="px-8 py-6 border-b border-border bg-gray-50/30 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <h2 class="font-serif font-bold text-xl text-primary">Annuaire Complet</h2>
+            <form method="get" action="<?= site_url('admin/utilisateurs') ?>">
+                <select name="role" onchange="this.form.submit()" class="pl-4 pr-10 py-2.5 bg-white border border-border text-primary text-sm font-bold rounded-xl shadow-sm focus:ring-2 focus:ring-accent/20 focus:border-accent outline-none cursor-pointer">
+                    <option value="">Tous les rôles</option>
+                    <option value="CLIENT" <?= ($roleActuel === 'CLIENT') ? 'selected' : '' ?>>Clients</option>
+                    <option value="VENDEUR" <?= ($roleActuel === 'VENDEUR') ? 'selected' : '' ?>>Vendeurs</option>
+                </select>
+            </form>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead class="bg-white text-[10px] uppercase text-muted font-bold border-b border-border tracking-widest">
+                    <tr>
+                        <th class="px-8 py-5">Identité</th>
+                        <th class="px-8 py-5">Email</th>
+                        <th class="px-8 py-5">Rôle</th>
+                        <th class="px-8 py-5">Date inscription</th>
+                        <th class="px-8 py-5 text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-border text-sm">
+                    <?php foreach ($tousLesUtilisateurs as $user): ?>
+                    <tr class="hover:bg-cream transition-colors">
+                        <td class="px-8 py-5 font-bold text-primary"><?= esc($user->nom) ?> <?= esc($user->prenom) ?></td>
+                        <td class="px-8 py-5 text-muted"><?= esc($user->email) ?></td>
+                        <td class="px-8 py-5">
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide <?= $user->role === 'VENDEUR' ? 'bg-purple-50 text-purple-700 border border-purple-100' : 'bg-gray-100 text-gray-600 border border-gray-200' ?>">
+                                <?= $user->role === 'VENDEUR' ? 'Vendeur' : 'Client' ?>
+                            </span>
+                        </td>
+                        <td class="px-8 py-5 text-muted font-mono text-xs"><?= substr($user->date_inscription, 0, 10) ?></td>
+                        <td class="px-8 py-5 text-center">
+                            <a href="<?= site_url('admin/utilisateurs/delete/' . $user->id_utilisateur) ?>" class="text-red-400 hover:text-red-600 font-bold transition p-2 hover:bg-red-50 rounded-lg inline-block" onclick="return confirm('Supprimer cet utilisateur ?')">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            </a>
+                        </td>
+                    </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+        <div class="p-6 border-t border-border flex justify-center bg-gray-50/30">
+            <?= $pagerUsers->links('users', 'tailwind') ?>
+        </div>
+    </div>
+
+<?= $this->endSection() ?>

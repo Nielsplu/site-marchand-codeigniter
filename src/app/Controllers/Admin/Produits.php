@@ -4,6 +4,7 @@ namespace App\Controllers\Admin;
 
 use App\Controllers\BaseController;
 use App\Models\ProduitModel;
+use App\Models\VendeurModel;
 
 class Produits extends BaseController
 {
@@ -12,18 +13,23 @@ class Produits extends BaseController
     public function __construct()
     {
         $this->produitModel = new ProduitModel();
+        $this->vendeurModel = new VendeurModel();
     }
 
     // Liste des produits
-    public function index() {
-        $produitsEnAttente = $this->produitModel->asObject('stdClass')->getProduitsEnAttente();
-        $tousLesProduits = $this->produitModel->asObject('stdClass')->getToutAvecVendeur(15);
-
+    public function index()
+    {
         $data = [
-            'titre'             => 'Modération des Produits',
-            'produitsEnAttente' => $produitsEnAttente,
-            'tousLesProduits'   => $tousLesProduits,
-            'pager'             => $this->produitModel->pager
+            'titre' => 'Modération Produits',
+            
+            
+            'produitsEnAttente' => $this->produitModel->getPendingProductsPaginated(5),
+            'tousLesProduits'   => $this->produitModel->getAllProductsPaginated(10),
+
+
+            'pager'             => $this->produitModel->pager,
+            'nbVendeursAttente' => $this->vendeurModel->countVendeursEnAttente(),
+            'nbProduitsAttente' => $this->produitModel->countProduitsEnAttente(),
         ];
 
         return view('admin/produits/index', $data);

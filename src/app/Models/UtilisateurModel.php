@@ -65,4 +65,28 @@ class UtilisateurModel extends Model
                     ->paginate($perPage);
     }
 
+    //Récupérer les utilisateurs
+    public function getAllUtilisateursPaginated(int $perPage = 10, ?string $role = null)
+    {
+        $builder = $this->orderBy('date_inscription', 'DESC');
+
+        if ($role && in_array($role, ['VENDEUR', 'CLIENT'])) {
+            $builder->where('role', $role);
+        }
+
+        return $builder->paginate($perPage, 'users');
+    }
+
+    //Compter le nombre total d'utilisateurs 
+    public function countAllUsers()
+    {
+        return $this->countAllResults();
+    }
+
+    //Récupérer les derniers inscrits 
+    public function getDerniersInscrits(int $limit = 5)
+    {
+        return $this->orderBy('date_inscription', 'DESC')
+                    ->findAll($limit);
+    }
 }

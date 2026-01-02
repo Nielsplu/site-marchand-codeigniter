@@ -4,29 +4,38 @@ namespace App\Controllers\Admin;
 
 use App\Controllers\BaseController;
 use App\Models\CategorieModel;
+use App\Models\VendeurModel;
+use App\Models\ProduitModel;
 use App\Entities\Categorie;
 
 class Categories extends BaseController
 {
     protected $categorieModel; 
+    protected $vendeurModel;
+    protected $produitModel;
 
     public function __construct()
     {
         $this->categorieModel = new CategorieModel();
+        $this->vendeurModel   = new VendeurModel();
+        $this->produitModel   = new ProduitModel();
     }
-
-    //Affiche la liste complète des catégories
+    
+    // Affiche la liste des catégories
     public function index()
     {
         $data = [
-            'titre'      => 'Gestion des Catégories',
-            'categories' => $this->categorieModel->orderBy('nom', 'ASC')->findAll()
+            'titre'             => 'Gestion des Catégories',
+            'categories'        => $this->categorieModel->orderBy('nom', 'ASC')->paginate(10),
+            'pager'             => $this->categorieModel->pager,
+            'nbVendeursAttente' => $this->vendeurModel->countVendeursEnAttente(),
+            'nbProduitsAttente' => $this->produitModel->countProduitsEnAttente(),
         ];
 
         return view('admin/categories/index', $data);
     }
 
-    //Affiche le formulaire pour créer une nouvelle catégorie
+    // Affiche le formulaire pour créer une nouvelle catégorie
     public function create()
     {
         $data = [
@@ -34,11 +43,10 @@ class Categories extends BaseController
             'category' => new Categorie(),
             'action' => 'create' 
         ];
-
         return view('admin/categories/form', $data);
     }
 
-    //Affiche le formulaire pour modifier une catégorie existante
+    // Affiche le formulaire pour modifier une catégorie existante
     public function edit($id)
     {
         $category = $this->categorieModel->find($id);
@@ -52,15 +60,13 @@ class Categories extends BaseController
             'category' => $category,
             'action' => 'edit'
         ];
-
         return view('admin/categories/form', $data);
     }
 
-    // Sauvegarde une nouvelle categorie ou la mettre a jour 
+    // Sauvegarde (Création ou Mise à jour)
     public function update()
     {
         $id = $this->request->getPost('id_categorie');
-        
         $category = new Categorie($this->request->getPost());
 
         if (!empty($id)) {

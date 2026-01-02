@@ -46,6 +46,26 @@ class ProduitModel extends Model
     ];
 
 
+    // Récupérer les produits en attente
+    public function getPendingProductsPaginated(int $perPage = 5)
+    {
+        return $this->select('produit.*, vendeur.nom_boutique, photo_produit.nom_fichier as image')
+                    ->join('vendeur', 'vendeur.id_utilisateur = produit.id_vendeur')
+                    ->join('photo_produit', 'photo_produit.id_produit = produit.id_produit AND photo_produit.ordre_affichage = 1', 'left')
+                    ->where('statut_produit', 'EN_ATTENTE_VALIDATION')
+                    ->orderBy('date_creation', 'ASC')
+                    ->paginate($perPage, 'pending'); 
+    }
+
+    // 2. Récupérer tout le catalogue
+    public function getAllProductsPaginated(int $perPage = 10)
+    {
+        return $this->select('produit.*, vendeur.nom_boutique, photo_produit.nom_fichier as image')
+                    ->join('vendeur', 'vendeur.id_utilisateur = produit.id_vendeur')
+                    ->join('photo_produit', 'photo_produit.id_produit = produit.id_produit AND photo_produit.ordre_affichage = 1', 'left')
+                    ->orderBy('date_creation', 'DESC')
+                    ->paginate($perPage, 'catalog');
+    }
 
     // Page produit
     public function getParAlias(string $alias)

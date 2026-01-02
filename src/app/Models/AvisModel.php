@@ -22,7 +22,7 @@ class AvisModel extends Model
 
     protected $useTimestamps = true;
     protected $createdField  = 'date_publication';
-    protected $updatedField  = null;
+    protected $updatedField  = '';
 
     protected $validationRules = [
         'id_produit'        => 'required|integer',
@@ -81,5 +81,60 @@ class AvisModel extends Model
             ->where('ligne_commande.id_produit', $idProduit)
             ->where('commande.statut', 'LIVREE') 
             ->countAllResults() > 0;
+    }
+
+    public function countCriticalReviews() {
+        return $this->where('note <=', 2)->countAllResults();
+    }
+
+    // Construction de la requête de base pour les avis
+    private function _getReviewBuilder()
+    {
+        return $this->select('avis.*, produit.titre as product_name, produit.id_produit, utilisateur.nom, utilisateur.prenom, utilisateur.email')
+                    ->join('produit', 'produit.id_produit = avis.id_produit')
+                    ->join('client', 'client.id_utilisateur = avis.id_client')
+                    ->join('utilisateur', 'utilisateur.id_utilisateur = client.id_utilisateur');
+    }
+
+    // Renvoie tous les avis avec pagination
+    public function getAllReviews(int $perPage = 10)
+    {
+        return $this->_getReviewBuilder()->paginate($perPage, 'reviews');
+    }
+
+    // Renvoie les avis critiques (note <= 2) avec pagination
+    public function getCriticalReviews(int $perPage = 10)
+    {
+        return $this->_getReviewBuilder()
+                    ->where('avis.note <=', 2)
+                    ->orderBy('avis.note', 'ASC')
+                    ->orderBy('avis.date_publication', 'DESC')
+                    ->paginate($perPage, 'reviews');
+    }
+
+    // Renvoie les avis refusés avec pagination
+    public function getRejectedReviews(int $perPage = 10)
+    {
+        return $this->_getReviewBuilder()
+                    ->where('avis.statut_moderation', 'REFUSE')
+                    ->paginate($perPage, 'reviews');
+    }
+
+    // Renvoie les avis publiés avec pagination
+    public function getPublishedReviews(int $perPage = 10)
+    {
+        return $this->_getReviewBuilder()
+                    ->where('avis.statut_moderation', 'PUBLIE')
+                    ->paginate($perPage, 'reviews');
+    }
+
+    public function getReviewsByFilter(?string $filter, int $perPage = 10)
+    {
+        return match ($filter) {
+            'critique' => $this->getCriticalReviews($perPage),
+            'refuse'   => $this->getRejectedReviews($perPage),
+            'publie'   => $this->getPublishedReviews($perPage),
+            default    => $this->getAllReviews($perPage),
+        };
     }
 }
