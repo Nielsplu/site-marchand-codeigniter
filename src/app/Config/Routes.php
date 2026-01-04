@@ -43,21 +43,21 @@ $routes->group('admin', ['namespace' => 'App\Controllers\Admin'], function ($rou
     $routes->group('produits', function ($routes) {
         $routes->get('/', 'Produits::index');
         $routes->get('valider/(:num)', 'Produits::approve/$1');
-        $routes->match(['get', 'post'], 'refuser/(:num)', 'Produits::reject/$1');
+        $routes->match(['GET', 'POST'], 'refuser/(:num)', 'Produits::reject/$1');
         $routes->get('supprimer/(:num)', 'Produits::delete/$1');
     });
 
-    $routes->group('utilisateurs', function ($routes) {
+   $routes->group('utilisateurs', function ($routes) {
         $routes->get('/', 'Utilisateurs::index');
-        $routes->get('valider/(:num)', 'Utilisateurs::approveVendor/$1');
-        $routes->post('refuser/(:num)', 'Utilisateurs::rejectVendor/$1');
+        $routes->get('valider/(:num)', 'Utilisateurs::approveVendor/$1'); 
+        $routes->match(['GET', 'POST'], 'refuser/(:num)', 'Utilisateurs::rejectVendor/$1');
         $routes->get('supprimer/(:num)', 'Utilisateurs::delete/$1');
     });
 
     $routes->group('avis', function ($routes) {
         $routes->get('/', 'Avis::index');
-        $routes->get('statut/(:num)/(:segment)', 'Avis::changerStatut/$1/$2');
-        $routes->get('supprimer/(:num)', 'Avis::supprimer/$1');
+        $routes->get('statut/(:num)/(:segment)', 'Avis::changeStatus/$1/$2');
+        $routes->get('supprimer/(:num)', 'Avis::delete/$1');
     });
 });
 

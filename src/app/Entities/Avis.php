@@ -4,9 +4,12 @@ namespace App\Entities;
 
 use CodeIgniter\Entity\Entity;
 use CodeIgniter\I18n\Time;
+use App\Traits\EtoilesTrait;
 
 class Avis extends Entity
 {
+    use EtoilesTrait;
+
     protected $dates = ['date_publication'];
     
     protected $casts = [
@@ -18,12 +21,7 @@ class Avis extends Entity
     // Retourne une représentation html en étoiles de la note
     public function getEtoiles(): string
     {
-        $note = $this->attributes['note'];
-        $note = max(0, min(5, $note));
-        $pleines = str_repeat('★', $note);
-        $vides = str_repeat('<span style="color:#ddd;">★</span>', 5 - $note);
-
-        return '<span style="color:#f1c40f; font-size:1.2em;">' . $pleines . $vides . '</span>';
+        return $this->genererHtmlEtoiles($this->note);
     }
 
     // Retourne un extrait du commentaire

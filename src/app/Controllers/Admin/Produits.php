@@ -2,41 +2,22 @@
 
 namespace App\Controllers\Admin;
 
-use App\Controllers\BaseController;
-use App\Models\ProduitModel;
-use App\Models\VendeurModel;
-
-class Produits extends BaseController
+class Produits extends AdminBaseController
 {
-    protected $produitModel;
-
-    public function __construct()
-    {
-        $this->produitModel = new ProduitModel();
-        $this->vendeurModel = new VendeurModel();
-    }
-
-    // Liste des produits
     public function index()
     {
-        $data = [
-            'titre' => 'Modération Produits',
-            
-            
+        $data = array_merge($this->adminData, [
+            'titre'             => 'Modération Produits',
             'produitsEnAttente' => $this->produitModel->getPendingProductsPaginated(5),
             'tousLesProduits'   => $this->produitModel->getAllProductsPaginated(10),
-
-
             'pager'             => $this->produitModel->pager,
-            'nbVendeursAttente' => $this->vendeurModel->countVendeursEnAttente(),
-            'nbProduitsAttente' => $this->produitModel->countProduitsEnAttente(),
-        ];
+        ]);
 
         return view('admin/produits/index', $data);
     }
 
-    // Valide le produit
-    public function approve($id) {
+    public function approve($id)
+    {
         if (!$this->produitModel->find($id)) {
             return redirect()->back()->with('error', 'Produit introuvable.');
         }
@@ -44,11 +25,9 @@ class Produits extends BaseController
         return redirect()->to('admin/produits')->with('success', "Produit validé et mis en ligne.");
     }
 
-    // Refuse le produit
     public function reject($id)
     {
         $reason = trim((string)$this->request->getVar('motif'));
-
 
         if (!$this->produitModel->find($id)) {
             return redirect()->back()->with('error', 'Produit introuvable.');
@@ -60,9 +39,7 @@ class Produits extends BaseController
 
         try {
             $this->produitModel->refuserProduit($id, $reason);
-            
             return redirect()->back()->with('warning', 'Produit refusé (Motif : ' . $reason . ')');
-
         } catch (\Exception $e) {
             return redirect()->back()->with('error', 'Erreur SQL : ' . $e->getMessage());
         }

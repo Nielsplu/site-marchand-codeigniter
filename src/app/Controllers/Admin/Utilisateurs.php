@@ -2,42 +2,20 @@
 
 namespace App\Controllers\Admin;
 
-use App\Controllers\BaseController;
-use App\Models\VendeurModel;
-use App\Models\UtilisateurModel;
-use App\Models\ProduitModel;
-
-class Utilisateurs extends BaseController
+class Utilisateurs extends AdminBaseController
 {
-    protected $vendeurModel;
-    protected $utilisateurModel;
-    protected $produitModel; 
-
-    public function __construct()
-    {
-        $this->vendeurModel     = new VendeurModel();
-        $this->utilisateurModel = new UtilisateurModel();
-        $this->produitModel     = new ProduitModel();
-    }
-
     public function index()
     {
         $roleFilter = $this->request->getGet('role');
 
-        $data = [
-            'titre' => 'Gestion des Utilisateurs',
-            
+        $data = array_merge($this->adminData, [
+            'titre'               => 'Gestion des Utilisateurs',
             'vendeursEnAttente'   => $this->vendeurModel->getVendeursEnAttente(5), 
-            
-            'tousLesUtilisateurs' => $this->utilisateurModel->getAllUtilisateursPaginated(10, $roleFilter),
-            
+            'tousLesUtilisateurs' => $this->userModel->getAllUtilisateursPaginated(10, $roleFilter),
             'pagerVendeurs'       => $this->vendeurModel->pager, 
-            'pagerUsers'          => $this->utilisateurModel->pager,
-            
-            'nbVendeursAttente'   => $this->vendeurModel->countVendeursEnAttente(),
-            'nbProduitsAttente'   => $this->produitModel->countProduitsEnAttente(),
+            'pagerUsers'          => $this->userModel->pager,
             'roleActuel'          => $roleFilter 
-        ];
+        ]);
 
         return view('admin/utilisateurs/index', $data);
     }
@@ -46,43 +24,28 @@ class Utilisateurs extends BaseController
     {
         try {
             $this->vendeurModel->validerVendeur($id);
-            return redirect()->to('admin/users')->with('success', 'Le compte vendeur a été validé.');
+            return redirect()->to('admin/utilisateurs')->with('success', 'Le compte vendeur a été validé.');
         } catch (\Exception $e) {
-            return redirect()->to('admin/users')->with('error', 'Erreur lors de la validation.');
+            return redirect()->to('admin/utilisateurs')->with('error', 'Erreur lors de la validation.');
         }
     }
-
-    //Refuser un vendeur avec motif
+ 
     public function rejectVendor($id)
     {
-        if ($this->request->getMethod() === 'post') {
-            
-            $reason = $this->request->getPost('motif');
-            $reason = trim((string)$reason); 
+        $reason = trim((string)$this->request->getVar('motif'));
 
-            if (empty($reason)) {
-                $reason = "Votre dossier ne correspond pas aux critères d'éligibilité.";
-            } 
-            elseif (strlen($reason) < 5) {
-                return redirect()->back()->with('error', 'Le motif est trop court.');
-            }
-
-            try {
-                $this->vendeurModel->refuserVendeur($id, $reason);
-                
-                $displayReason = (strlen($reason) > 30) ? substr($reason, 0, 30) . '...' : $reason;
-                
-                return redirect()->back()->with('warning', 'Compte refusé. Motif : "' . $displayReason . '"');
-            
-            } catch (\Exception $e) {
-                return redirect()->back()->with('error', 'Erreur technique lors du refus.');
-            }
+        if (empty($reason)) {
+            $reason = "Dossier incomplet ou non conforme.";
         }
 
-        return redirect()->back()->with('error', 'Action non autorisée.');
+        try {
+            $this->vendeurModel->refuserVendeur($id, $reason);
+            return redirect()->back()->with('warning', 'Compte refusé (Motif : ' . $reason . ')');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Erreur : ' . $e->getMessage());
+        }
     }
 
-    //Suppression utilisateur en soft delete
     public function delete($id)
     {
         $user = $this->userModel->find($id);
@@ -95,13 +58,11 @@ class Utilisateurs extends BaseController
             if ($this->vendeurModel->find($id)) {
                 $this->vendeurModel->delete($id);
             }
-
             $this->userModel->delete($id);
             
-            return redirect()->back()->with('success', 'Utilisateur supprimé (archivé).');
-
+            return redirect()->back()->with('success', 'Utilisateur supprimé.');
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Impossible de supprimer : ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Impossible de supprimer.');
         }
     }
 }

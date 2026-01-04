@@ -7,7 +7,7 @@ use CodeIgniter\I18n\Time;
 trait DateTrait
 {
     //fromatter une date
-    public function formaterDate($date, bool $avecHeure = true): string
+    protected function formaterDate($date, bool $avecHeure = true): string
     {
         if (empty($date)) return '-';
 
@@ -20,7 +20,7 @@ trait DateTrait
     }
 
     
-    public function formaterDateRelative($date): string
+    protected function formaterDateRelative($date): string
     {
         if (empty($date)) return '';
 

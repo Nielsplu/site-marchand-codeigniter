@@ -67,7 +67,7 @@ class AvisModel extends Model
     }
 
     //Permet de moderer un avis
-    public function modererAvis(int $idAvis, string $statut)
+    public function moderateReview(int $idAvis, string $statut)
     {
         return $this->update($idAvis, ['statut_moderation' => $statut]);
     }

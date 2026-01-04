@@ -22,7 +22,7 @@
 
                 <?php if($criticalCount > 0): ?>
                     <a href="<?= site_url('admin/avis?filtre=critique') ?>" class="bg-red-100 text-red-600 text-[10px] px-3 py-1 rounded-full uppercase font-bold tracking-tighter border border-red-200 hover:bg-red-200 transition">
-                        🚨 <?= $criticalCount ?> critiques
+                        <?= $criticalCount ?> critiques
                     </a>
                 <?php endif; ?>
             </div>
@@ -36,9 +36,9 @@
                     <select name="filtre" onchange="this.form.submit()" 
                             class="appearance-none pl-10 pr-10 py-2.5 bg-white border border-border text-primary text-sm font-bold rounded-xl shadow-sm hover:border-accent/50 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition-all cursor-pointer w-56">
                         <option value="">Tous les avis</option>
-                        <option value="publie" <?= ($currentFilter === 'publie') ? 'selected' : '' ?>>✅ Publiés</option>
-                        <option value="refuse" <?= ($currentFilter === 'refuse') ? 'selected' : '' ?>>🚫 Refusés</option>
-                        <option value="critique" <?= ($currentFilter === 'critique') ? 'selected' : '' ?>>🚨 À Problème (≤ 2★)</option>
+                        <option value="publie" <?= ($currentFilter === 'publie') ? 'selected' : '' ?>> Publiés</option>
+                        <option value="refuse" <?= ($currentFilter === 'refuse') ? 'selected' : '' ?>> Refusés</option>
+                        <option value="critique" <?= ($currentFilter === 'critique') ? 'selected' : '' ?>> Note basse (≤ 2★)</option>
                     </select>
 
                     <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none text-muted group-hover:text-primary transition-colors">
@@ -93,14 +93,22 @@
                         <td class="px-8 py-5 text-right">
                             <div class="flex justify-end gap-2">
                                 <?php if($a->statut_moderation === 'PUBLIE'): ?>
-                                    <a href="<?= site_url('admin/avis/changeStatus/' . $a->id_avis . '/REFUSE') ?>" class="text-[10px] font-bold uppercase px-3 py-1.5 bg-white border border-border text-red-600 rounded hover:bg-red-50 hover:border-red-200 transition">Refuser</a>
+                                    <a href="<?= site_url('admin/avis/statut/' . $a->id_avis . '/REFUSE') ?>" 
+                                       class="text-[10px] font-bold uppercase px-3 py-1.5 bg-white border border-border text-red-600 rounded hover:bg-red-50 hover:border-red-200 transition">
+                                       Refuser
+                                    </a>
                                 <?php else: ?>
-                                    <a href="<?= site_url('admin/avis/changeStatus/' . $a->id_avis . '/PUBLIE') ?>" class="text-[10px] font-bold uppercase px-3 py-1.5 bg-white border border-border text-green-600 rounded hover:bg-green-50 hover:border-green-200 transition">Rétablir</a>
+                                    <a href="<?= site_url('admin/avis/statut/' . $a->id_avis . '/PUBLIE') ?>" 
+                                       class="text-[10px] font-bold uppercase px-3 py-1.5 bg-white border border-border text-green-600 rounded hover:bg-green-50 hover:border-green-200 transition">
+                                       Rétablir
+                                    </a>
                                 <?php endif; ?>
                                 
-                                <button type="button" onclick="openDeleteModal('<?= site_url('admin/avis/delete/' . $a->id_avis) ?>')" class="text-muted hover:text-red-600 p-1.5 transition" title="Supprimer">
+                                <a href="<?= site_url('admin/avis/supprimer/' . $a->id_avis) ?>" 
+                                   class="text-muted hover:text-red-600 p-1.5 transition" 
+                                   title="Supprimer">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                                </button>
+                                </a>
                             </div>
                         </td>
                     </tr>
@@ -114,8 +122,4 @@
         </div>
     </div>
 
-<?= $this->endSection() ?>
-
-<?= $this->section('modals') ?>
-    <?= view('admin/partials/delete_modal') ?>
 <?= $this->endSection() ?>

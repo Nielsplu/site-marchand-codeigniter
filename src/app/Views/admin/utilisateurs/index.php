@@ -46,10 +46,10 @@
                 </div>
 
                 <div class="flex flex-col sm:flex-row items-center gap-2 w-full xl:w-auto mt-2 xl:mt-0">
-                    <a href="<?= site_url('admin/utilisateurs/approveVendor/' . $vendeur->id_utilisateur) ?>" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-bold shadow-md hover:shadow-lg transition w-full sm:w-auto text-center text-sm" onclick="return confirm('Valider ce vendeur ?')">Accepter</a>
-                    <form action="<?= site_url('admin/utilisateurs/rejectVendor/' . $vendeur->id_utilisateur) ?>" method="post" class="flex gap-2 w-full sm:w-auto">
+                    <a href="<?= site_url('admin/utilisateurs/approveVendor/' . $vendeur->id_utilisateur) ?>" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-bold shadow-md hover:shadow-lg transition w-full sm:w-auto text-center text-sm" >Accepter</a>
+                    <form action="<?= site_url('admin/utilisateurs/refuser/' . $vendeur->id_utilisateur) ?>" method="post" class="flex gap-2 w-full sm:w-auto">
                         <?= csrf_field() ?>
-                        <input type="text" name="motif" class="flex-1 px-3 py-2 border border-border rounded-lg text-sm focus:ring-2 focus:ring-red-200 outline-none min-w-[150px]" placeholder="Motif..." required>
+                        <input type="text" name="motif" class="flex-1 px-3 py-2 border border-border rounded-lg text-sm focus:ring-2 focus:ring-red-200 outline-none min-w-[150px]" placeholder="Motif (optionnel)...">
                         <button type="submit" class="bg-white text-red-600 border border-red-200 hover:bg-red-50 px-4 py-2 rounded-lg font-bold transition text-sm">Refuser</button>
                     </form>
                 </div>
@@ -97,7 +97,7 @@
                         </td>
                         <td class="px-8 py-5 text-muted font-mono text-xs"><?= substr($user->date_inscription, 0, 10) ?></td>
                         <td class="px-8 py-5 text-center">
-                            <a href="<?= site_url('admin/utilisateurs/delete/' . $user->id_utilisateur) ?>" class="text-red-400 hover:text-red-600 font-bold transition p-2 hover:bg-red-50 rounded-lg inline-block" onclick="return confirm('Supprimer cet utilisateur ?')">
+                            <a href="<?= site_url('admin/utilisateurs/supprimer/' . $user->id_utilisateur) ?>" class="text-red-400 hover:text-red-600 font-bold transition p-2 hover:bg-red-50 rounded-lg inline-block">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                             </a>
                         </td>

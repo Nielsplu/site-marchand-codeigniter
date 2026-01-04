@@ -13,7 +13,6 @@ class Commande extends Entity
 
     protected $dates = ['date_commande'];
 
-    // Conversion
     protected $casts = [
         'id_commande' => 'integer',
         'id_client'   => 'integer',
@@ -21,44 +20,29 @@ class Commande extends Entity
         'frais_port'  => 'float',
     ];
 
-    //Format des prix
-    public function getTotalFormate(): string
+    // Utilise un nom cohérent avec Produit
+    public function getPrixFormate(): string
     {
-        return $this->formaterPrix($this->getTotal());
+        return $this->formaterPrix($this->total_ttc);
     }
 
-    //Regarde si le commande est termine pour la mettre dans l'hostorique
+    // Vérifie si la commande est terminée
     public function estTerminee(): bool
     {
-        return in_array($this->attributes['statut'], ['LIVREE', 'ANNULEE']);
+        return in_array($this->statut, ['LIVREE', 'ANNULEE']);
     }
 
-    //fonction our faire jolie 
-    public function getCouleurStatut(): string
-    {
-        return match ($this->attributes['statut']) {
-            'EN_COURS_VALIDATION' => 'bg-warning', 
-            'PAYEE'          => 'bg-info',
-            'EN_PREPARATION' => 'bg-secondary', 
-            'EXPEDIEE'       => 'bg-primary',
-            'LIVREE'         => 'bg-success',
-            'ANNULEE'        => 'bg-danger',
-            default          => 'bg-light',
-        };
-    }
-
-    // Formate la date 
-    public function getDateAffichee(): string
+    // Formate la date de commande
+    public function getDateFormatee(): string
     {
         return $this->formaterDate($this->date_commande);
     }
 
-    //Adresse de livraison pour la mettre dans la BD
     public function getAdresseLivraisonComplete(): string
     {
-        return $this->attributes['adresse_liv_rue'] . ', ' . 
-               $this->attributes['adresse_liv_cp'] . ' ' . 
-               $this->attributes['adresse_liv_ville'] . ' (' . 
-               strtoupper($this->attributes['adresse_liv_pays']) . ')';
+        return $this->adresse_liv_rue . ', ' . 
+               $this->adresse_liv_cp . ' ' . 
+               $this->adresse_liv_ville . ' (' . 
+               strtoupper($this->adresse_liv_pays) . ')';
     }
 }

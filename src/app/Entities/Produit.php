@@ -5,11 +5,13 @@ namespace App\Entities;
 use CodeIgniter\Entity\Entity;
 use App\Traits\PrixTrait; 
 use App\Traits\ImageTrait;
+use App\Traits\EtoilesTrait;
 
 class Produit extends Entity
 {
     use PrixTrait;
     use ImageTrait;
+    use EtoilesTrait;
 
     protected $dates = [
         'date_creation', 
@@ -23,6 +25,7 @@ class Produit extends Entity
         'stock_disponible' => 'integer',
         'id_vendeur'       => 'integer',
         'id_categorie'     => 'integer',
+        'note_moyenne'     => 'float',
     ];
 
     //On verifie si un produit est disponible
@@ -73,5 +76,9 @@ class Produit extends Entity
         return round($this->attributes['note_moyenne'] ?? 0, 1);
     }
 
+    public function getEtoiles(): string
+    {
+        return $this->genererHtmlEtoiles($this->note_moyenne);
+    }
     
 }

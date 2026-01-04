@@ -19,6 +19,7 @@ class JeuDeDonnees extends Seeder
         }
         $this->db->enableForeignKeyChecks();
 
+        
         $adminIds = [];
         $adminIds[] = $this->creerUtilisateur('admin@tapis.com', 'System', 'Admin', 'ADMIN');
         $adminIds[] = $this->creerUtilisateur('staff@tapis.com', 'Moderateur', 'Marc', 'ADMIN');
@@ -26,6 +27,7 @@ class JeuDeDonnees extends Seeder
             $this->db->table('administrateur')->insert(['id_utilisateur' => $id]);
         }
 
+        
         $vendeurIds = [];
         $boutiques = [
             ['nom' => 'Tapis d\'Orient', 'desc' => 'Spécialiste soie et laine.'],
@@ -38,9 +40,7 @@ class JeuDeDonnees extends Seeder
         foreach ($boutiques as $idx => $b) {
             $vid = $this->creerUtilisateur("vendeur$idx@mail.com", "Nom$idx", "Prenom$idx", "VENDEUR");
             $vendeurIds[] = $vid;
-            
             $statutVendeur = (rand(1, 10) > 3) ? 'VALIDE' : 'EN_ATTENTE_VALIDATION'; 
-
             $this->db->table('vendeur')->insert([
                 'id_utilisateur' => $vid,
                 'nom_boutique'   => $b['nom'],
@@ -51,6 +51,7 @@ class JeuDeDonnees extends Seeder
             ]);
         }
 
+        
         $clientIds = [];
         for ($i = 0; $i < 30; $i++) {
             $cid = $this->creerUtilisateur("client$i@mail.com", "ClientNom$i", "ClientPrenom$i", "CLIENT");
@@ -61,6 +62,7 @@ class JeuDeDonnees extends Seeder
             ]);
         }
 
+        
         $categories = [
             ['nom' => 'Persan Traditionnel', 'alias' => 'persan-traditionnel'],
             ['nom' => 'Berbère & Kilim', 'alias' => 'berbere-kilim'],
@@ -78,6 +80,7 @@ class JeuDeDonnees extends Seeder
             $catIds[] = $this->db->insertID();
         }
 
+       
         $produitIds = [];
         $rug_prefixes = ['Royal', 'Antique', 'Minimalist', 'Boho', 'Abstract', 'Classic', 'Imperial', 'Ethnic'];
         $rug_suffixes = ['Tapestry', 'Wool Rug', 'Hand-woven', 'Silk Piece', 'Carpet', 'Flatweave'];
@@ -89,11 +92,11 @@ class JeuDeDonnees extends Seeder
                 $stock = rand(0, 20);
                 $cat = $catIds[array_rand($catIds)];
                 $statut = (rand(0, 10) > 1) ? 'APPROUVE' : 'EN_ATTENTE_VALIDATION';
-                
                 $produitIds[] = $this->creerProduit($vid, $cat, $name, $price, $stock, $statut);
             }
         }
 
+        
         foreach ($clientIds as $cid) {
             $nbCommandes = rand(1, 4);
             for ($c = 0; $c < $nbCommandes; $c++) {
@@ -105,17 +108,30 @@ class JeuDeDonnees extends Seeder
             }
         }
 
+        
         $commentairesPossibles = [
             "Super produit, je recommande !",
             "Livraison un peu longue mais le tapis est magnifique.",
             "Très déçu par la couleur qui ne correspond pas tout à fait à la photo, dommage.",
-            "J'ai commandé ce tapis pour mon salon et je suis globalement satisfait, mais j'ai quelques remarques. D'un côté, la qualité est indéniable, la laine est douce et les motifs sont fidèles aux photos du site. C'est vraiment une pièce artisanale magnifique qui change toute l'ambiance de la pièce. Cependant, la livraison a pris deux semaines de plus que prévu, ce qui était assez frustrant car je l'attendais pour une réception. De plus, l'emballage était un peu déchiré à l'arrivée. Heureusement, le tapis n'était pas taché. Je mets quand même une bonne note pour le produit lui-même, mais le service logistique laisse à désirer. À voir comment il vieillit dans le temps."
+            "J'ai commandé ce tapis pour mon salon et je suis globalement satisfait... À voir comment il vieillit."
         ];
 
-        for ($a = 0; $a < 40; $a++) {
+        $avisExistants = []; 
+
+        for ($a = 0; $a < 60; $a++) {
+            $cid = $clientIds[array_rand($clientIds)];
+            $pid = $produitIds[array_rand($produitIds)];
+            $key = $cid . '-' . $pid;
+
+            if (in_array($key, $avisExistants)) {
+                continue; 
+            }
+
+            $avisExistants[] = $key;
+
             $this->db->table('avis')->insert([
-                'id_client' => $clientIds[array_rand($clientIds)],
-                'id_produit' => $produitIds[array_rand($produitIds)],
+                'id_client' => $cid,
+                'id_produit' => $pid,
                 'note' => rand(1, 5),
                 'commentaire' => $commentairesPossibles[array_rand($commentairesPossibles)],
                 'statut_moderation' => (rand(0, 10) > 2) ? 'PUBLIE' : 'REFUSE', 

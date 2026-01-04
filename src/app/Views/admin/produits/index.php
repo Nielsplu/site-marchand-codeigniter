@@ -17,7 +17,7 @@
                 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
                 <span class="relative inline-flex rounded-full h-3 w-3 bg-orange-500"></span>
             </div>
-            <h3 class="font-serif font-bold text-lg text-orange-800">En attente (<?= $pager->getTotal('pending') ?? 0 ?>)</h3>
+            <h3 class="font-serif font-bold text-lg text-orange-800">En attente (<?= $nbProduitsAttente ?>)</h3>
         </div>
         
         <div class="p-8 grid gap-6">
@@ -122,7 +122,7 @@
                         </td>
                         <td class="px-8 py-5 text-right font-mono font-bold text-primary"><?= number_format($prod->prix, 2) ?> €</td>
                         <td class="px-8 py-5 text-center">
-                            <a href="<?= site_url('admin/produits/supprimer/' . $prod->id_produit) ?>" onclick="return confirm('Supprimer ?')" class="text-red-400 hover:text-red-600 font-bold">🗑️</a>
+                            <a href="<?= site_url('admin/produits/supprimer/' . $prod->id_produit) ?>" >🗑️</a>
                         </td>
                     </tr>
                     <?php endforeach; ?>

@@ -99,7 +99,7 @@
                         </td>
 
                         <td class="px-8 py-5 text-right font-serif font-bold text-xl text-primary tracking-tighter">
-                            <?= number_format($cmd->total_ttc, 2, ',', ' ') ?> €
+                            <?= $cmd->getPrixFormate() ?> 
                         </td>
                         
                         <td class="px-8 py-5 text-right">
