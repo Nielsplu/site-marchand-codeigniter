@@ -23,9 +23,10 @@ class CategorieModel extends Model
     protected $beforeUpdate = ['genererAlias'];
 
 
-    public function getCategoriesMenu()
+    // Récupérer toutes les catégories triées avec pagination
+    public function getAllCategoriesPaginated(int $perPage = 10)
     {
-        return $this->orderBy('nom', 'ASC')->findAll();
+        return $this->orderBy('nom', 'ASC')->paginate($perPage);
     }
 
     // Génération automatique 

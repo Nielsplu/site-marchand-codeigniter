@@ -29,7 +29,7 @@ class Database extends Config
         'hostname'     => 'mysql',
         'username'     => 'user',
         'password'     => 'pass',
-        'database'     => '',
+        'database'     => 'tp',
         'DBDriver'     => 'MySQLi',
         'DBPrefix'     => '',
         'pConnect'     => false,

@@ -10,7 +10,7 @@ class Categories extends AdminBaseController
     {
         $data = array_merge($this->adminData, [
             'titre'      => 'Gestion des Catégories',
-            'categories' => $this->categorieModel->orderBy('nom', 'ASC')->paginate(10),
+            'categories' => $this->categorieModel->getAllCategoriesPaginated(10),
             'pager'      => $this->categorieModel->pager,
         ]);
 

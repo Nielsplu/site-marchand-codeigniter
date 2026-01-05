@@ -46,7 +46,7 @@
                 </div>
 
                 <div class="flex flex-col sm:flex-row items-center gap-2 w-full xl:w-auto mt-2 xl:mt-0">
-                    <a href="<?= site_url('admin/utilisateurs/approveVendor/' . $vendeur->id_utilisateur) ?>" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-bold shadow-md hover:shadow-lg transition w-full sm:w-auto text-center text-sm" >Accepter</a>
+                    <a href="<?= site_url('admin/utilisateurs/valider/' . $vendeur->id_utilisateur) ?>" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-bold shadow-md hover:shadow-lg transition w-full sm:w-auto text-center text-sm" >Accepter</a>
                     <form action="<?= site_url('admin/utilisateurs/refuser/' . $vendeur->id_utilisateur) ?>" method="post" class="flex gap-2 w-full sm:w-auto">
                         <?= csrf_field() ?>
                         <input type="text" name="motif" class="flex-1 px-3 py-2 border border-border rounded-lg text-sm focus:ring-2 focus:ring-red-200 outline-none min-w-[150px]" placeholder="Motif (optionnel)...">

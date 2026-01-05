@@ -14,12 +14,12 @@ class Dashboard extends AdminBaseController
             $lienModeration = site_url('admin/utilisateurs');
         }
 
-        $derniersInscrits = $this->userModel->asObject('stdClass')->orderBy('date_inscription', 'DESC')->findAll(5);
+        $derniersInscrits = $this->userModel->asObject('stdClass')->getDerniersInscrits(5);
         $dernieresCommandes = $this->commandeModel->asObject('stdClass')->getRecentOrders(5);
 
         $data = array_merge($this->adminData, [
             'titre'              => 'Tableau de Bord',
-            'nbUtilisateurs'     => $this->userModel->countAll(),
+            'nbUtilisateurs'     => $this->userModel->countAllUsers(),
             'nbCommandes'        => $this->commandeModel->countValidOrders(),
             'chiffreAffaires'    => $this->commandeModel->getTotalSales(),
             'derniersInscrits'   => $derniersInscrits,
