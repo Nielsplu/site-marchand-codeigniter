@@ -2,7 +2,7 @@ services:
   web:
     container_name: php
     userns: keep-id
-    user: www-data
+    user: "${UID}:${GID}"
     build:
       context: app_php
       target: builder
@@ -10,6 +10,8 @@ services:
       - ../src:/var/www/html:Z
     ports:
       - '8080:8080'
+    depends_on:
+        - mysql
   mysql:
     container_name: mysql
     image: docker.io/mysql:8.0
@@ -21,8 +23,6 @@ services:
       MYSQL_PASSWORD: pass
     ports:
       - 3306:3306
-    volumes:
-      - ./mysql_data:/var/lib/mysql:Z
   phpmyadmin:
       image: docker.io/phpmyadmin/phpmyadmin:5.2.1
       platform: linux/amd64

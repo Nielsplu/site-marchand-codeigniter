@@ -26,9 +26,8 @@ Vasy j'ai la flemme de mettre toutes les commandes, va voir https://podman.io/do
 
 **lancer le projet**
 
-- Aller dans `container`
-- Lancer `podman compose up` 
-    - (si il vous parle de docker ou d'un **userns** ... lancer `podman-compose up`)
+- lancer `./setup` 
+- puis `podman-compose up` dans container
 
 ## précision de dev
 
