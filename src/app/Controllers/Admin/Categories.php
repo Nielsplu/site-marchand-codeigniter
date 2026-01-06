@@ -17,7 +17,7 @@ class Categories extends AdminBaseController
         return view('admin/categories/index', $data);
     }
 
-    public function create()
+    public function new()
     {
         $data = array_merge($this->adminData, [
             'titre'    => 'Nouvelle Catégorie',

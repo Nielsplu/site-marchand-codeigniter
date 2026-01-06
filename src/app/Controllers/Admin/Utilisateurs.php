@@ -20,7 +20,7 @@ class Utilisateurs extends AdminBaseController
         return view('admin/utilisateurs/index', $data);
     }
 
-    public function approveVendor($id)
+    public function approveSeller($id)
     {
         try {
             $this->vendeurModel->validerVendeur($id);
@@ -30,7 +30,7 @@ class Utilisateurs extends AdminBaseController
         }
     }
  
-    public function rejectVendor($id)
+    public function refuseSeller($id)
     {
         $reason = trim((string)$this->request->getVar('motif'));
 

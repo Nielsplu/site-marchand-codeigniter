@@ -24,7 +24,7 @@ class Pager extends BaseConfig
         'default_full'   => 'CodeIgniter\Pager\Views\default_full',
         'default_simple' => 'CodeIgniter\Pager\Views\default_simple',
         'default_head'   => 'CodeIgniter\Pager\Views\default_head',
-        'perso'          => 'App\Views\pagers\perso',
+        'custom_pager'   => 'App\Views\pagers\perso',
         'tailwind' => 'App\Views\Pagers\tailwind_full',
     ];
 

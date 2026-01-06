@@ -2,6 +2,8 @@
 
 namespace App\Controllers\Admin;
 
+use CodeIgniter\Exceptions\PageNotFoundException;
+
 class Commandes extends AdminBaseController
 {
     public function index()
@@ -25,7 +27,7 @@ class Commandes extends AdminBaseController
         $commande = $this->commandeModel->getCommandeAvecIdentite($id);
 
         if (!$commande) {
-            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound("La commande #$id est introuvable.");
+            throw PageNotFoundException::forPageNotFound("La commande #$id est introuvable.");
         }
 
         $data = array_merge($this->adminData, [

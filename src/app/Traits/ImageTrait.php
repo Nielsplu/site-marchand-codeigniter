@@ -5,7 +5,7 @@ namespace App\Traits;
 trait ImageTrait
 {
     //gere l'image d'un produit
-    protected function getUrlImage(?string $nomFichier, string $placeholderUrl = null): string
+    public function getUrlImage(?string $nomFichier, string $placeholderUrl = null): string
     {
         if ($placeholderUrl === null) {
             $placeholderUrl = 'https://images.unsplash.com/photo-1600166898405-da9535204843?q=80&w=400';

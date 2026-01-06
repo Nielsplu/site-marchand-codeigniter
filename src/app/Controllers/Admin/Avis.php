@@ -21,16 +21,21 @@ class Avis extends AdminBaseController
 
     public function changeStatus($id, $newStatus)
     {
-        if (in_array($newStatus, ['PUBLIE', 'REFUSE'])) {
-            $this->avisModel->moderateReview($id, $newStatus);
-            return redirect()->back()->with('success', 'Statut mis à jour.');
+        if (!in_array($newStatus, ['PUBLIE', 'REFUSE'])) {
+            return redirect()->back()->with('error', 'Statut invalide.');
         }
-        return redirect()->back()->with('error', 'Statut invalide.');
+
+        $this->avisModel->moderateReview($id, $newStatus);
+        return redirect()->back()->with('success', 'Statut mis à jour.');
     }
 
     public function delete($id)
     {
-        $this->avisModel->delete($id);
-        return redirect()->back()->with('success', 'Avis supprimé définitivement.');
+        if ($this->avisModel->find($id)) {
+            $this->avisModel->delete($id);
+            return redirect()->back()->with('success', 'Avis supprimé définitivement.');
+        }
+        
+        return redirect()->back()->with('error', 'Avis introuvable.');
     }
 }

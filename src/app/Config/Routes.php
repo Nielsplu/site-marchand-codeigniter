@@ -34,7 +34,7 @@ $routes->group('admin', ['namespace' => 'App\Controllers\Admin'], function ($rou
 
     $routes->group('categories', function ($routes) {
         $routes->get('/', 'Categories::index');
-        $routes->get('ajouter', 'Categories::create');
+        $routes->get('ajouter', 'Categories::new');
         $routes->post('sauvegarder', 'Categories::update');
         $routes->get('editer/(:num)', 'Categories::edit/$1');
         $routes->get('supprimer/(:num)', 'Categories::delete/$1');
@@ -49,8 +49,8 @@ $routes->group('admin', ['namespace' => 'App\Controllers\Admin'], function ($rou
 
    $routes->group('utilisateurs', function ($routes) {
         $routes->get('/', 'Utilisateurs::index');
-        $routes->get('valider/(:num)', 'Utilisateurs::approveVendor/$1'); 
-        $routes->match(['GET', 'POST'], 'refuser/(:num)', 'Utilisateurs::rejectVendor/$1');
+        $routes->get('approveSeller/(:num)', 'Utilisateurs::approveSeller/$1'); 
+        $routes->match(['GET', 'POST'], 'refuseSeller/(:num)', 'Utilisateurs::refuseSeller/$1');
         $routes->get('supprimer/(:num)', 'Utilisateurs::delete/$1');
     });
 
