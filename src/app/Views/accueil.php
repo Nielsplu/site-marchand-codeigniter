@@ -7,6 +7,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="stylesheet" href="<?= base_url('Styles/style.css') ?>">
     <link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
 
 <body>
@@ -64,38 +65,7 @@
             <div class="product-grid">
                 <?php if (!empty($products) && is_array($products)): ?>
                     <?php foreach ($products as $product): ?>
-                        <?php 
-                            $id = $product->id ?? null; 
-                        ?>
-                        
-                        <article class="card">
-                            <a href="<?= base_url('product/' . $id) ?>" class="card-image-wrapper">
-                                <img src="<?= base_url('images/' . esc($product->image)) ?>" 
-                                    alt="<?= esc($product->title) ?>" 
-                                    class="card-image"
-                                    onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1600166898405-da9535204843?q=80&w=400';">
-                            </a>
-                            
-                            <div class="card-details">
-                                <div>
-                                    
-                                    
-                                    <h3 class="card-title">
-                                        <a href="<?= base_url('product/' . $id) ?>">
-                                            <?= esc($product->title) ?>
-                                        </a>
-                                    </h3>
-                                    
-                                    <p class="card-subtitle"><?= esc($product->short_description) ?></p>
-                                </div>
-                                
-                                <div class="card-footer">
-                                    <span class="price"><?= $product->getFormattedPrice() ?></span>
-                                    <a href="<?= base_url('product/' . $id) ?>" class="btn-circle">+</a>
-                                </div>
-                            </div>
-                        </article>
-
+                        <?= view('Partials/carpet_card_client', ['product' => $product]) ?>
                     <?php endforeach; ?>
                 <?php else: ?>
                     <p>Aucun produit trouvé.</p>
