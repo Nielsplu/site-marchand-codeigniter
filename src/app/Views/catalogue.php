@@ -9,14 +9,27 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
-    
+
     <script>
         tailwind.config = {
             theme: {
                 extend: {
-                    colors: { cream: '#fdfcf8', accent: '#b4690e', 'accent-light': '#d98d2e', primary: '#111827', muted: '#64748b', border: '#e2e8f0' },
-                    fontFamily: { sans: ['Onest', 'sans-serif'], serif: ['Playfair Display', 'serif'] },
-                    borderRadius: { 'xl': '16px', '2xl': '24px' }
+                    colors: {
+                        cream: '#fdfcf8',
+                        accent: '#b4690e',
+                        'accent-light': '#d98d2e',
+                        primary: '#111827',
+                        muted: '#64748b',
+                        border: '#e2e8f0'
+                    },
+                    fontFamily: {
+                        sans: ['Onest', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif']
+                    },
+                    borderRadius: {
+                        'xl': '16px',
+                        '2xl': '24px'
+                    }
                 }
             }
         }
@@ -37,7 +50,7 @@
         <nav class="hidden md:block">
             <ul class="flex gap-8 list-none">
                 <li><a href="<?= base_url('/') ?>" class="font-medium hover:text-accent transition-colors">Accueil</a></li>
-                <li><a href="<?= base_url('catalogue') ?>" class="font-medium text-accent border-b-2 border-accent">Catalogue</a></li>
+                <li><a href="<?= base_url('catalog') ?>" class="font-medium text-accent border-b-2 border-accent">Catalogue</a></li>
                 <li><a href="#" class="font-medium hover:text-accent transition-colors">Mon Compte</a></li>
             </ul>
         </nav>
@@ -54,13 +67,13 @@
     </header>
 
     <!-- Main Content Layout -->
-    <main class="max-w-[1600px] mx-auto px-[5%] py-8 grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-10">
-        
+    <form action="<?= base_url('catalog') ?>" method="get" class="max-w-[1600px] mx-auto px-[5%] py-8 grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-10">
+
         <!-- Sidebar Filtres -->
         <aside class="hidden lg:block sticky top-24 h-fit">
             <h2 class="text-xl font-serif font-bold mb-4">Filtrer par</h2>
 
-            <!-- Catégories (Exemple dynamique possible ici) -->
+            <!-- Catégories -->
             <div class="border-b border-border-light py-6">
                 <div class="flex justify-between items-center mb-4 cursor-pointer">
                     <span class="font-semibold text-[15px]">Catégories</span>
@@ -68,13 +81,16 @@
                 </div>
                 <div class="flex flex-col gap-3">
                     <label class="flex items-center gap-3 text-sm cursor-pointer hover:text-accent transition-colors">
-                        <input type="checkbox" name="cat[]" value="oriental" class="w-4 h-4 accent-primary"> Tapis Orientaux
+                        <input type="checkbox" name="cat[]" value="oriental" class="w-4 h-4 accent-primary" 
+                            <?= in_array('oriental', $selectedCategories ?? []) ? 'checked' : '' ?> onchange="this.form.submit()"> Tapis Orientaux
                     </label>
                     <label class="flex items-center gap-3 text-sm cursor-pointer hover:text-accent transition-colors">
-                        <input type="checkbox" name="cat[]" value="moderne" class="w-4 h-4 accent-primary"> Tapis Modernes
+                        <input type="checkbox" name="cat[]" value="moderne" class="w-4 h-4 accent-primary" 
+                            <?= in_array('moderne', $selectedCategories ?? []) ? 'checked' : '' ?> onchange="this.form.submit()"> Tapis Modernes
                     </label>
                     <label class="flex items-center gap-3 text-sm cursor-pointer hover:text-accent transition-colors">
-                        <input type="checkbox" name="cat[]" value="berbere" class="w-4 h-4 accent-primary"> Tapis Berbères
+                        <input type="checkbox" name="cat[]" value="berbere" class="w-4 h-4 accent-primary" 
+                            <?= in_array('berbere', $selectedCategories ?? []) ? 'checked' : '' ?> onchange="this.form.submit()"> Tapis Berbères
                     </label>
                 </div>
             </div>
@@ -87,13 +103,16 @@
                 </div>
                 <div class="flex flex-col gap-3">
                     <label class="flex items-center gap-3 text-sm cursor-pointer hover:text-accent transition-colors">
-                        <input type="checkbox" name="mat[]" value="laine" class="w-4 h-4 accent-primary"> Laine
+                        <input type="checkbox" name="mat[]" value="laine" class="w-4 h-4 accent-primary"
+                             <?= in_array('laine', $selectedMaterials ?? []) ? 'checked' : '' ?> onchange="this.form.submit()"> Laine
                     </label>
                     <label class="flex items-center gap-3 text-sm cursor-pointer hover:text-accent transition-colors">
-                        <input type="checkbox" name="mat[]" value="coton" class="w-4 h-4 accent-primary"> Coton
+                        <input type="checkbox" name="mat[]" value="coton" class="w-4 h-4 accent-primary"
+                             <?= in_array('coton', $selectedMaterials ?? []) ? 'checked' : '' ?> onchange="this.form.submit()"> Coton
                     </label>
                     <label class="flex items-center gap-3 text-sm cursor-pointer hover:text-accent transition-colors">
-                        <input type="checkbox" name="mat[]" value="jute" class="w-4 h-4 accent-primary"> Jute
+                        <input type="checkbox" name="mat[]" value="jute" class="w-4 h-4 accent-primary"
+                             <?= in_array('jute', $selectedMaterials ?? []) ? 'checked' : '' ?> onchange="this.form.submit()"> Jute
                     </label>
                 </div>
             </div>
@@ -105,15 +124,16 @@
                     <span class="text-xs">▼</span>
                 </div>
                 <div class="px-1">
-                    <input type="range" min="0" max="2000" step="50" class="w-full accent-accent h-1.5 bg-gray-200 rounded-lg cursor-pointer">
+                    <input type="range" name="price_max" min="0" max="2000" step="50" value="<?= $selectedPriceMax ?? 2000 ?>" 
+                           class="w-full accent-accent h-1.5 bg-gray-200 rounded-lg cursor-pointer" onchange="this.form.submit()">
                     <div class="flex justify-between text-[11px] text-text-muted mt-2 uppercase font-bold tracking-tighter">
                         <span>0 €</span>
                         <span>2000 € +</span>
                     </div>
                 </div>
             </div>
-            
-            <button class="w-full bg-gray-100 text-primary py-3 rounded text-xs font-bold uppercase tracking-widest hover:bg-border-light transition-colors">
+
+            <button type="button" onclick="window.location.href='<?= base_url('catalog') ?>'" class="w-full bg-gray-100 text-primary py-3 rounded text-xs font-bold uppercase tracking-widest hover:bg-border-light transition-colors">
                 Réinitialiser
             </button>
         </aside>
@@ -129,90 +149,88 @@
                     <h1 class="font-serif text-3xl md:text-4xl text-primary font-bold">
                         Tous nos tapis
                         <span class="font-sans text-sm font-normal text-text-muted ml-2">
-                            (<?= !empty($produits) ? count($produits) : 0 ?> modèles trouvés)
+                            (<?= // Use pager to get total, or just count products if pager not available for total count easily. 
+                              // CodeIgniter Pager doesn't easily give total result count unless we passed it.
+                              // But we can just use count($products) for current page or nothing.
+                              // I'll stick to what was likely intended or count of current page.
+                               !empty($products) ? count($products) : 0 
+                             ?> modèles affichés)
                         </span>
                     </h1>
                 </div>
                 <div class="flex items-center gap-3 text-sm">
                     <span class="text-text-muted whitespace-nowrap">Trier par :</span>
-                    <select class="border border-border-light rounded px-3 py-2 bg-white focus:outline-none focus:border-accent cursor-pointer">
-                        <option value="pertinence">Pertinence</option>
-                        <option value="prix_asc">Prix croissant</option>
-                        <option value="prix_desc">Prix décroissant</option>
-                        <option value="nouveautes">Nouveautés</option>
+                    <select name="sort" onchange="this.form.submit()" class="border border-border-light rounded px-3 py-2 bg-white focus:outline-none focus:border-accent cursor-pointer">
+                        <option value="pertinence" <?= ($selectedSort ?? '') == 'pertinence' ? 'selected' : '' ?>>Pertinence</option>
+                        <option value="prix_asc" <?= ($selectedSort ?? '') == 'prix_asc' ? 'selected' : '' ?>>Prix croissant</option>
+                        <option value="prix_desc" <?= ($selectedSort ?? '') == 'prix_desc' ? 'selected' : '' ?>>Prix décroissant</option>
+                        <option value="nouveautes" <?= ($selectedSort ?? '') == 'nouveautes' ? 'selected' : '' ?>>Nouveautés</option>
                     </select>
                 </div>
             </div>
 
             <!-- Product Grid -->
             <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-10">
-                
-                <?php if (!empty($produits) && is_array($produits)): ?>
-                    <?php foreach ($produits as $produit): 
-                        $id = $produit->id ?? $produit->id_produit ?? null;
+
+                <?php if (!empty($products) && count($products) > 0): ?>
+                    <?php foreach ($products as $product):
+                        $id = $product->id ?? $product->id_product ?? null;
                     ?>
 
-                    <article class="group flex flex-col h-full cursor-pointer">
-                        <!-- Image Container -->
-                        <div class="relative aspect-[4/5] bg-gray-100 overflow-hidden">
-                            <a href="<?= base_url('product/' . $id) ?>" class="block h-full">
-                                <img src="<?= base_url('images/' . esc($produit->image)) ?>" 
-                                     alt="<?= esc($produit->titre) ?>" 
-                                     class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                     onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1600166898405-da9535204843?q=80&w=400';">
-                            </a>
-                            <button class="absolute bottom-4 left-1/2 -translate-x-1/2 bg-white text-primary px-6 py-2 rounded shadow-lg opacity-0 translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 text-[10px] font-bold uppercase tracking-wider whitespace-nowrap">
-                                Voir les détails
-                            </button>
-                        </div>
-
-                        <!-- Details Container -->
-                        <div class="pt-4 flex flex-col flex-grow px-1">
-                            <span class="text-[10px] text-text-muted uppercase tracking-widest mb-1">TapisMarket Collection</span>
-                            
-                            <h3 class="font-semibold text-lg leading-tight mb-1 group-hover:text-accent transition-colors">
-                                <a href="<?= base_url('product/' . $id) ?>">
-                                    <?= esc($produit->titre) ?>
+                        <article class="group flex flex-col h-full cursor-pointer">
+                            <!-- Image Container -->
+                            <div class="relative aspect-[4/5] bg-gray-100 overflow-hidden">
+                                <a href="<?= base_url('product/' . $id) ?>" class="block h-full">
+                                    <img src="<?= base_url('images/' . esc($product->image)) ?>"
+                                        alt="<?= esc($product->title) ?>"
+                                        class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                        onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1600166898405-da9535204843?q=80&w=400';">
                                 </a>
-                            </h3>
-                            
-                            <p class="text-sm text-text-muted mb-4 line-clamp-2">
-                                <?= esc($produit->description_courte) ?>
-                            </p>
-
-                            <div class="mt-auto flex justify-between items-center">
-                                <span class="text-xl font-bold"><?= $produit->getPrixFormate() ?></span>
-                                <a href="<?= base_url('product/' . $id) ?>" 
-                                   class="border border-primary text-primary px-4 py-1.5 rounded text-[10px] font-bold uppercase hover:bg-primary hover:text-white transition-all">
-                                    Découvrir
-                                </a>
+                                <button class="absolute bottom-4 left-1/2 -translate-x-1/2 bg-white text-primary px-6 py-2 rounded shadow-lg opacity-0 translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 text-[10px] font-bold uppercase tracking-wider whitespace-nowrap">
+                                    Voir les détails
+                                </button>
                             </div>
-                        </div>
-                    </article>
+
+                            <!-- Details Container -->
+                            <div class="pt-4 flex flex-col flex-grow px-1">
+                                <span class="text-[10px] text-text-muted uppercase tracking-widest mb-1"><?= esc($product->category_name ?? 'TapisMarket Custom') ?></span>
+
+                                <h3 class="font-semibold text-lg leading-tight mb-1 group-hover:text-accent transition-colors">
+                                    <a href="<?= base_url('product/' . $id) ?>">
+                                        <?= esc($product->title) ?>
+                                    </a>
+                                </h3>
+
+                                <p class="text-sm text-text-muted mb-4 line-clamp-2">
+                                    <?= esc($product->short_description) ?>
+                                </p>
+
+                                <div class="mt-auto flex justify-between items-center">
+                                    <span class="text-xl font-bold"><?= esc($product->getFormattedPrice()) ?></span>
+                                    <a href="<?= base_url('product/' . $id) ?>"
+                                        class="border border-primary text-primary px-4 py-1.5 rounded text-[10px] font-bold uppercase hover:bg-primary hover:text-white transition-all">
+                                        Découvrir
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
 
                     <?php endforeach; ?>
                 <?php else: ?>
                     <div class="col-span-full py-20 text-center">
                         <p class="text-text-muted italic text-lg font-serif">Aucun tapis ne correspond à votre recherche actuelle.</p>
-                        <a href="<?= base_url('catalogue') ?>" class="inline-block mt-4 text-accent font-bold border-b border-accent pb-1">Voir tout le catalogue</a>
+                        <a href="<?= base_url('catalog') ?>" class="inline-block mt-4 text-accent font-bold border-b border-accent pb-1">Voir tout le catalogue</a>
                     </div>
                 <?php endif; ?>
 
             </div>
 
-            <!-- Pagination (Placeholder) -->
-            <?php if (!empty($produits) && count($produits) > 12): ?>
-            <div class="mt-16 flex justify-center items-center gap-4">
-                <button class="p-2 text-text-muted hover:text-primary transition-colors cursor-not-allowed">←</button>
-                <div class="flex gap-2">
-                    <button class="w-10 h-10 flex items-center justify-center bg-primary text-white rounded font-bold">1</button>
-                    <button class="w-10 h-10 flex items-center justify-center bg-white border border-border-light hover:border-primary transition-colors rounded text-sm">2</button>
-                </div>
-                <button class="p-2 text-primary hover:text-accent transition-colors font-semibold">→</button>
+            <div class="p-6 border-t border-border flex justify-center bg-gray-50/30">
+                <?= $pager->links('default', 'tailwind') ?>
             </div>
-            <?php endif; ?>
+
         </section>
-    </main>
+    </form>
 
     <!-- Footer -->
     <footer class="bg-primary text-white pt-20 pb-10 mt-20">

@@ -13,6 +13,12 @@ $routes->set404Override();
 //Publique
 $routes->get('/', 'Home::index');
 
+// Catalog (Public)
+$routes->get('catalog', 'Catalog::index');
+$routes->get('product/(:num)', 'Product::index/$1');
+$routes->get('search', 'Catalog::search');
+
+
 $routes->group('auth', function ($routes) {
     $routes->get('login', 'Auth::login');
     $routes->post('login', 'Auth::attemptLogin');

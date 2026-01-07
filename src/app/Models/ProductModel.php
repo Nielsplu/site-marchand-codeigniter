@@ -209,4 +209,84 @@ class ProductModel extends Model
     {
         return $this->where('product_status', STATUS_PENDING)->countAllResults();
     }
+
+    /**
+     * Filter products for the catalog
+     */
+    public function filterProducts(array $filters = [], int $perPage = 12)
+    {
+        $builder = $this->select('products.*, product_photos.file_name as image, categories.name as category_name')
+                        ->join('product_photos', 'product_photos.product_id = products.id AND product_photos.display_order = 1', 'left')
+                        ->join('categories', 'categories.id = products.category_id')
+                        ->where('products.product_status', STATUS_APPROVED);
+
+        // Filter by categories
+        if (!empty($filters['categories']) && is_array($filters['categories'])) {
+            $builder->groupStart();
+            foreach ($filters['categories'] as $cat) {
+                $builder->orLike('categories.name', $cat);
+            }
+            $builder->groupEnd();
+        }
+
+        // Filter by materials
+        if (!empty($filters['materials']) && is_array($filters['materials'])) {
+            $builder->groupStart();
+            foreach ($filters['materials'] as $mat) {
+                $builder->orLike('products.material', $mat);
+            }
+            $builder->groupEnd();
+        }
+
+        // Filter by max price
+        if (!empty($filters['price_max'])) {
+            $builder->where('products.price <=', $filters['price_max']);
+        }
+
+        // Sort
+        $sort = $filters['sort'] ?? 'nouveautes';
+        switch ($sort) {
+            case 'prix_asc':
+                $builder->orderBy('products.price', 'ASC');
+                break;
+            case 'prix_desc':
+                $builder->orderBy('products.price', 'DESC');
+                break;
+            case 'nouveautes':
+            default:
+                $builder->orderBy('products.created_at', 'DESC');
+                break;
+        }
+
+        return $builder->paginate($perPage);
+    }
+
+    /**
+     * Get detailed product information
+     */
+    public function getProductDetails(int $id)
+    {
+        return $this->select('products.*, categories.name as category_name, sellers.shop_name, product_photos.file_name as image')
+                    ->join('categories', 'categories.id = products.category_id')
+                    ->join('sellers', 'sellers.user_id = products.seller_id')
+                    ->join('product_photos', 'product_photos.product_id = products.id AND product_photos.display_order = 1', 'left')
+                    ->where('products.id', $id)
+                    ->where('products.product_status', STATUS_APPROVED)
+                    ->first();
+    }
+
+    /**
+     * Get similar products
+     */
+    public function getSimilarProducts(int $categoryId, int $excludeId, int $limit = 4)
+    {
+        return $this->select('products.*, product_photos.file_name as image')
+                    ->join('product_photos', 'product_photos.product_id = products.id AND product_photos.display_order = 1', 'left')
+                    ->where('category_id', $categoryId)
+                    ->where('products.id !=', $excludeId)
+                    ->where('products.product_status', STATUS_APPROVED)
+                    ->orderBy('RAND()')
+                    ->limit($limit)
+                    ->find();
+    }
 }

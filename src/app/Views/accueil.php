@@ -21,7 +21,7 @@
         <nav>
             <ul class="nav-links">
                 <li><a href="<?= base_url('/') ?>" class="active">Accueil</a></li>
-                <li><a href="#">Catalogue</a></li> 
+                <li><a href="<?= base_url('catalog') ?>">Catalogue</a></li> 
                 <li><a href="#">Mon Compte</a></li>
             </ul>
         </nav>
