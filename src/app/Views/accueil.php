@@ -5,41 +5,18 @@
     <meta charset="utf-8">
     <title>TapisMarket - Accueil</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
+   
     <link rel="stylesheet" href="<?= base_url('Styles/style.css') ?>">
+    <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
 </head>
 
 <body>
 
-    <header>
-        <div class="header-left">
-            <a href="<?= base_url('/') ?>" class="logo-container">
-                <span>TapisMarket</span>
-            </a>
-        </div>
-
-        <nav>
-            <ul class="nav-links">
-                <li><a href="<?= base_url('/') ?>" class="active">Accueil</a></li>
-                <li><a href="#">Catalogue</a></li> 
-                <li><a href="#">Mon Compte</a></li>
-            </ul>
-        </nav>
-
-        <div class="header-actions">
-            <a href="#" class="btn-icon" aria-label="Panier">
-                <img src="https://cdn-icons-png.flaticon.com/512/3144/3144456.png" style="width:24px" alt="Panier" />
-                <span class="badge-count">0</span>
-            </a>
-
-            <a href="#" class="btn-primary">
-                <span>Connexion</span>
-            </a>
-        </div>
-    </header>
+    <?= view('Partial/header') ?>
 
     <main>
-        <section class="hero">
+        <section class="hero">    
             <div class="hero-content">
                 <span class="hero-tag">Nouvelle collection 2025</span>
                 <h1>L'Art du Tapis,<br>tissé pour chez vous.</h1>
