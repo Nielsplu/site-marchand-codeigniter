@@ -94,7 +94,7 @@
                 </div>
 
                 <div class="prose prose-sm text-muted mb-8">
-                    <p><?= nl2br(esc($product->short_description)) ?></p>
+                    <p><?= nl2br(esc((string)$product->short_description)) ?></p>
                 </div>
 
                 <!-- Add to Cart -->
