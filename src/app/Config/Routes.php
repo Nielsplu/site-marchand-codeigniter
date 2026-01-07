@@ -13,6 +13,7 @@ $routes->set404Override();
 //Publique
 $routes->get('/', 'Home::index');
 
+// Auth
 $routes->group('auth', function ($routes) {
     $routes->get('login', 'Auth::login');
     $routes->post('login', 'Auth::attemptLogin');

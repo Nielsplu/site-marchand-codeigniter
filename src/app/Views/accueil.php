@@ -32,7 +32,7 @@
                 <span class="badge-count">0</span>
             </a>
 
-            <a href="#" class="btn-primary">
+            <a href="<?= base_url('auth/login') ?>" class="btn-primary">
                 <span>Connexion</span>
             </a>
         </div>
