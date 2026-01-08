@@ -10,54 +10,96 @@ $routes->setDefaultMethod('index');
 $routes->setTranslateURIDashes(false);
 $routes->set404Override();
 
-//Publique
+/*
+Voici ce que cette nouvelle méthode de routage implique :
+
+L'utilisation de $routes->resource() implique que nos contrôleurs 
+doivent suivre les conventions de nommage de CodeIgniter 4 
+(méthodes index, show, new, create, edit, update, delete) 
+et que nos formulaires d'édition/suppression doivent 
+utiliser le "method spoofing" (champ caché _method avec valeur 
+PUT ou DELETE) si on n'utilise pas l'option websafe.
+*/
+
+// Public
 $routes->get('/', 'Home::index');
 
-$routes->group('auth', function ($routes) {
-    $routes->get('login', 'Auth::login');
-    $routes->post('login', 'Auth::attemptLogin');
-    $routes->get('register', 'Auth::register');
-    $routes->post('register', 'Auth::attemptRegister');
-    $routes->get('logout', 'Auth::logout');
+// Catalog (Public)
+$routes->get('catalog', 'Catalog::index');
+$routes->get('product/(:num)', 'Catalog::detail/$1');
+$routes->get('search', 'Catalog::search');
+
+// Cart (Public)
+$routes->group('cart', function ($routes) {
+    $routes->get('/', 'Cart::index');
+    $routes->post('add', 'Cart::add');
+    $routes->get('remove/(:num)', 'Cart::remove/$1');
+    $routes->post('update', 'Cart::update');
+    $routes->get('clear', 'Cart::clear');
 });
 
 //Admin
 $routes->group('admin', ['namespace' => 'App\Controllers\Admin'], function ($routes) {
     
     $routes->get('/', 'Dashboard::index');
+
+    $routes->resource('orders', ['only' => ['index', 'show']]);
+
+    $routes->resource('categories');
+
+    $routes->resource('products', ['only' => ['index', 'delete']]);
+    $routes->get('products/approve/(:num)', 'Products::approve/$1');
+    $routes->match(['GET', 'POST'], 'products/reject/(:num)', 'Products::reject/$1');
+    
+    $routes->resource('users', ['only' => ['index', 'delete']]);
+    $routes->get('users/approve/(:num)', 'Users::approveSeller/$1'); 
+    $routes->match(['GET', 'POST'], 'users/reject/(:num)', 'Users::rejectSeller/$1');
+
+    $routes->resource('reviews', ['only' => ['index', 'delete']]);
+    $routes->get('reviews/status/(:num)/(:segment)', 'Reviews::changeStatus/$1/$2');
+});
+
+// Client
+$routes->group('client', ['namespace' => 'App\Controllers\Client'], function ($routes) {
+
+    $routes->get('/', 'Dashboard::index');
+
+    $routes->group('profile', function($routes) {
+        $routes->get('/', 'Profile::index');
+        $routes->post('update', 'Profile::update');
+    });
+
+    $routes->resource('addresses');
+
+    $routes->resource('orders', ['only' => ['index', 'show']]);
+    
+    $routes->group('reviews', function($routes) {
+        $routes->get('create/(:num)', 'Reviews::create/$1');
+        $routes->post('save', 'Reviews::store');
+    });
+});
+
+// Seller
+$routes->group('seller', ['namespace' => 'App\Controllers\Seller'], function ($routes) {
+    
+    $routes->get('/', 'Dashboard::index');
     $routes->get('dashboard', 'Dashboard::index');
 
-    $routes->group('orders', function ($routes) {
-        $routes->get('/', 'Orders::index'); 
-        $routes->get('detail/(:num)', 'Orders::detail/$1');
-    });
+    $routes->post('products/upload-photos/(:num)', 'Products::uploadPhotos/$1');
+    $routes->get('products/delete-photo/(:num)', 'Products::deletePhoto/$1'); 
+    $routes->get('products/reset-photos/(:num)', 'Products::resetPhotos/$1');
 
-    $routes->group('categories', function ($routes) {
-        $routes->get('/', 'Categories::index');
-        $routes->get('create', 'Categories::new');
-        $routes->post('save', 'Categories::save');
-        $routes->get('edit/(:num)', 'Categories::edit/$1');
-        $routes->get('delete/(:num)', 'Categories::delete/$1');
-    });
+    $routes->resource('products');
 
-    $routes->group('products', function ($routes) {
-        $routes->get('/', 'Products::index');
-        $routes->get('approve/(:num)', 'Products::approve/$1');
-        $routes->match(['GET', 'POST'], 'reject/(:num)', 'Products::reject/$1');
-        $routes->get('delete/(:num)', 'Products::delete/$1');
-    });
+    $routes->post('orders/ship/(:num)', 'Orders::ship/$1');
+    $routes->resource('orders', ['only' => ['index', 'show']]);
+    
+    $routes->resource('reviews', ['only' => ['index']]);
 
-   $routes->group('users', function ($routes) {
-        $routes->get('/', 'Users::index');
-        $routes->get('approveSeller/(:num)', 'Users::approveSeller/$1'); 
-        $routes->match(['GET', 'POST'], 'refuseSeller/(:num)', 'Users::refuseSeller/$1');
-        $routes->get('delete/(:num)', 'Users::delete/$1');
-    });
-
-    $routes->group('reviews', function ($routes) {
-        $routes->get('/', 'Reviews::index');
-        $routes->get('status/(:num)/(:segment)', 'Reviews::changeStatus/$1/$2');
-        $routes->get('delete/(:num)', 'Reviews::delete/$1');
+    $routes->group('shop', function($routes) {
+        $routes->get('/', 'Shop::index');
+        $routes->get('edit', 'Shop::edit');
+        $routes->post('update', 'Shop::update');
     });
 });
 

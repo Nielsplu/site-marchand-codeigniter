@@ -28,6 +28,11 @@ defined('COMPOSER_PATH') || define('COMPOSER_PATH', ROOTPATH . 'vendor/autoload.
 // Upload Directories
 defined('PATH_PRODUCTS') || define('PATH_PRODUCTS', FCPATH . 'uploads/products/');
 
+// les contraintes pour les images uploadées
+defined('MAX_UPLOAD_SIZE') || define('MAX_UPLOAD_SIZE', 5 * 1024); // 5 MB 
+defined('ALLOWED_IMAGE_TYPES') || define('ALLOWED_IMAGE_TYPES', 'image/jpg,image/jpeg,image/png,image/webp'); // les types autorisés
+defined('MAX_IMAGE_DIMENSION') || define('MAX_IMAGE_DIMENSION', 2048); 
+
 // User Roles
 defined('ROLE_ADMIN')   || define('ROLE_ADMIN', 'ADMIN');
 defined('ROLE_SELLER')  || define('ROLE_SELLER', 'SELLER');

@@ -54,10 +54,10 @@ class Filters extends BaseFilters
     public array $required = [
         'before' => [
             'forcehttps', // Force Global Secure Requests
-            'pagecache',  // Web Page Caching
+            // 'pagecache',  // Web Page Caching
         ],
         'after' => [
-            'pagecache',   // Web Page Caching
+            // 'pagecache',   // Web Page Caching
             'performance', // Performance Metrics
             'toolbar',     // Debug Toolbar
         ],
@@ -75,7 +75,14 @@ class Filters extends BaseFilters
     public array $globals = [
         'before' => [
             'honeypot',
-            'csrf',
+            'csrf' => [
+                'except' => [
+                    'seller/products/data/*',
+                    'seller/products/upload/*',
+                    'seller/products/upload',
+                    'seller/products/delete-photo/*',
+                ]
+            ],
             // 'invalidchars',
         ],
         'after' => [

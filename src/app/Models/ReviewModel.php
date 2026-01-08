@@ -38,7 +38,34 @@ class ReviewModel extends Model
         ]
     ];
 
-    // Retrieves reviews for display
+    //Recupere les stats global pour un vendeur (nombre d'avis et note moyenne)
+    public function getSellerGlobalStats(int $sellerId): array
+    {
+        $result = $this->select('COUNT(*) as count, AVG(rating) as avg_rating')
+                       ->join('products', 'products.id = reviews.product_id')
+                       ->where('products.seller_id', $sellerId)
+                       ->where('products.deleted_at', null) // Exclure produits supprimés
+                       ->where('reviews.moderation_status', 'PUBLISHED') // Exclure avis non publiés (cohérence dashboard)
+                       ->asArray()
+                       ->first();
+
+        return $result ?? ['count' => 0, 'avg_rating' => 0];
+    }
+
+    //Recupere les avis paginé pour un vendeur
+    public function getSellerReviews(int $sellerId, int $perPage = 10)
+    {
+        return $this->select('reviews.*, products.title as product_title, products.id as product_id, users.firstname, users.lastname')
+                    ->join('products', 'products.id = reviews.product_id')
+                    ->join('customers', 'customers.user_id = reviews.customer_id')
+                    ->join('users', 'users.id = customers.user_id')
+                    ->where('products.seller_id', $sellerId)
+                    ->where('products.deleted_at', null) // Exclure produits supprimés
+                    ->orderBy('reviews.published_at', 'DESC')
+                    ->paginate($perPage);
+    }
+
+    // Recupere les avis pour l'affichage
     public function getReviewsForProduct(int $productId)
     {
         return $this->select('reviews.*, users.firstname, users.lastname')
@@ -50,6 +77,22 @@ class ReviewModel extends Model
                     ->findAll();
     }
 
+    // Note moyenne pour tous les produits d'un vendeur
+    public function getSellerAverageRating(int $sellerId): array
+    {
+        $result = $this->select('AVG(reviews.rating) as average, COUNT(reviews.id) as count')
+                       ->join('products', 'products.id = reviews.product_id')
+                       ->where('products.seller_id', $sellerId)
+                       ->where('products.deleted_at', null) // Exclure produits supprimés
+                       ->where('reviews.moderation_status', 'PUBLISHED') 
+                       ->first();
+
+        return [
+            'average' => $result->average ?? 0,
+            'count' => $result->count ?? 0
+        ];
+    }
+
     public function getProductStats(int $productId)
     {
         return $this->select('AVG(rating) as average_rating, COUNT(id) as count') 
@@ -58,7 +101,7 @@ class ReviewModel extends Model
                     ->first();
     }
 
-    // Checks if a customer has already rated a product
+    // Verifie si un client a deja note un produit
     public function hasAlreadyRated(int $productId, int $customerId): bool
     {
         return $this->where('product_id', $productId)
@@ -66,13 +109,13 @@ class ReviewModel extends Model
                     ->countAllResults() > 0;
     }
 
-    // Allows moderating a review
+    // Permet de moderer un avis
     public function moderateReview(int $reviewId, string $status)
     {
         return $this->update($reviewId, ['moderation_status' => $status]);
     }
 
-    // Checks if a customer has bought and received a product before being able to rate it
+    // Verifie si un client a achete et recu un produit avant de pouvoir le noter
     public function hasBoughtAndReceived(int $customerId, int $productId): bool
     {
         return $this->db->table('orders')
@@ -87,7 +130,7 @@ class ReviewModel extends Model
         return $this->where('rating <=', 2)->countAllResults();
     }
 
-    // Base query construction for reviews
+    // Construction de la requete de base pour les avis
     private function _getReviewBuilder()
     {
         return $this->select('reviews.*, products.title as product_name, products.id as product_id, users.lastname, users.firstname, users.email')
@@ -96,7 +139,7 @@ class ReviewModel extends Model
                     ->join('users', 'users.id = customers.user_id');
     }
 
-    // Returns all reviews with pagination
+    // Retourne tous les avis avec pagination
     public function getAllReviews(int $perPage = 10)
     {
         return $this->_getReviewBuilder()

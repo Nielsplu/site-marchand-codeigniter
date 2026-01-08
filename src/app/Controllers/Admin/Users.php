@@ -19,9 +19,9 @@ class Users extends AdminBaseController
         ]);
 
         return view('admin/users/index', $data);
-    }
+    }                                                                             
 
-    public function approveSeller($id)
+    public function approveSeller($id)                      
     {
         try {
             $this->sellerModel->validateSeller($id);
@@ -31,7 +31,7 @@ class Users extends AdminBaseController
         }
     }
  
-    public function refuseSeller($id)
+    public function rejectSeller($id)
     {
         $reason = trim((string)$this->request->getVar('reason'));
 

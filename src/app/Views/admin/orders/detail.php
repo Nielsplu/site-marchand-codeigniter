@@ -44,9 +44,11 @@
                         ORDER_CANCELLED => 'bg-red-100 text-red-800 border-red-200',
                         default => 'bg-orange-100 text-orange-800 border-orange-200'
                     };
+
+                    $displayStatus = $statusList[$order->status] ?? $order->status;
                 ?>
                 <span class="px-4 py-2 rounded-xl text-sm font-bold border <?= $colorClass ?>">
-                    <?= esc($order->status) ?>
+                    <?= esc($displayStatus) ?>
                 </span>
             </div>
         </header>

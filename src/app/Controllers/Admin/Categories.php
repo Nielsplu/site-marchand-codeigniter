@@ -43,21 +43,30 @@ class Categories extends AdminBaseController
         return view('admin/categories/form', $data);
     }
 
-    public function save()
+    public function create()
     {
-        $id = $this->request->getPost('category_id');
         $data = [
             'name'        => $this->request->getPost('name'),
             'description' => $this->request->getPost('description'),
         ];
 
-        if (!empty($id)) {
-            $data['id'] = $id;
+        if ($this->categoryModel->save($data)) {
+            return redirect()->to('admin/categories')->with('success', 'Catégorie créée avec succès.');
+        } else {
+            return redirect()->back()->withInput()->with('errors', $this->categoryModel->errors());
         }
+    }
+
+    public function update($id = null)
+    {
+        $data = [
+            'id'          => $id,
+            'name'        => $this->request->getPost('name'),
+            'description' => $this->request->getPost('description'),
+        ];
 
         if ($this->categoryModel->save($data)) {
-            $message = empty($id) ? 'Catégorie créée avec succès.' : 'Catégorie mise à jour.';
-            return redirect()->to('admin/categories')->with('success', $message);
+            return redirect()->to('admin/categories')->with('success', 'Catégorie mise à jour.');
         } else {
             return redirect()->back()->withInput()->with('errors', $this->categoryModel->errors());
         }
@@ -74,5 +83,25 @@ class Categories extends AdminBaseController
             }
         }
         return redirect()->back()->with('error', 'Catégorie introuvable.');
+    }
+
+    /**
+     * Display a single category.
+     *
+     * @param int $id
+     * @return \CodeIgniter\HTTP\ResponseInterface
+     */
+    public function show($id = null)
+    {
+        $category = $this->categoryModel->find($id);
+
+        if (!$category) {
+            return redirect()->to('admin/categories')->with('error', 'Catégorie non trouvée.');
+        }
+
+        return view('Admin/Categories/show', [
+            'title' => "Catégorie : {$category->name}",
+            'category' => $category
+        ]);
     }
 }

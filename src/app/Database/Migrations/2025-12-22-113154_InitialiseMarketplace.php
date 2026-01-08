@@ -3,6 +3,7 @@
 namespace App\Database\Migrations;
 
 use CodeIgniter\Database\Migration;
+use CodeIgniter\Database\RawSql;
 
 class InitialiseMarketplace extends Migration
 {
@@ -17,7 +18,7 @@ class InitialiseMarketplace extends Migration
             'password'         => ['type' => 'VARCHAR', 'constraint' => 255],
             'lastname'         => ['type' => 'VARCHAR', 'constraint' => 100],
             'firstname'        => ['type' => 'VARCHAR', 'constraint' => 100],
-            'created_at'       => ['type' => 'DATETIME', 'default' => new \CodeIgniter\Database\RawSql('CURRENT_TIMESTAMP')],
+            'created_at'       => ['type' => 'DATETIME', 'default' => new RawSql('CURRENT_TIMESTAMP')],
             'role'             => ['type' => 'ENUM', 'constraint' => ['ADMIN', 'SELLER', 'CUSTOMER'], 'default' => 'CUSTOMER'],
             'deleted_at'       => ['type' => 'DATETIME', 'null' => true],
         ]);
@@ -43,7 +44,7 @@ class InitialiseMarketplace extends Migration
             'siret'                => ['type' => 'CHAR', 'constraint' => 14],
             'status'               => ['type' => 'ENUM', 'constraint' => ['PENDING_VALIDATION', 'VALIDATED', 'REFUSED', 'SUSPENDED'], 'default' => 'PENDING_VALIDATION'],
             'refusal_reason'       => ['type' => 'TEXT', 'null' => true],
-            'created_at'           => ['type' => 'DATETIME', 'default' => new \CodeIgniter\Database\RawSql('CURRENT_TIMESTAMP')],
+            'created_at'           => ['type' => 'DATETIME', 'default' => new RawSql('CURRENT_TIMESTAMP')],
             'deleted_at'           => ['type' => 'DATETIME', 'null' => true],
         ]);
         $this->forge->addKey('user_id', true);
@@ -101,7 +102,7 @@ class InitialiseMarketplace extends Migration
             'dimensions'         => ['type' => 'VARCHAR', 'constraint' => 50],
             'material'           => ['type' => 'VARCHAR', 'constraint' => 100, 'null' => true],
             'product_status'     => ['type' => 'ENUM', 'constraint' => ['PENDING_VALIDATION', 'APPROVED', 'REFUSED', 'OFFLINE', 'UNAVAILABLE'], 'default' => 'PENDING_VALIDATION'],
-            'created_at'         => ['type' => 'DATETIME', 'default' => new \CodeIgniter\Database\RawSql('CURRENT_TIMESTAMP')],
+            'created_at'         => ['type' => 'DATETIME', 'default' => new RawSql('CURRENT_TIMESTAMP')],
             'refusal_reason'     => ['type' => 'TEXT', 'null' => true],
             'deleted_at'         => ['type' => 'DATETIME', 'null' => true],
         ]);
@@ -130,8 +131,8 @@ class InitialiseMarketplace extends Migration
         $this->forge->addField([
             'id'                => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'auto_increment' => true],
             'customer_id'       => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'unique' => true],
-            'created_at'        => ['type' => 'DATETIME', 'default' => new \CodeIgniter\Database\RawSql('CURRENT_TIMESTAMP')],
-            'updated_at'        => ['type' => 'DATETIME', 'default' => new \CodeIgniter\Database\RawSql('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP')],
+            'created_at'        => ['type' => 'DATETIME', 'default' => new RawSql('CURRENT_TIMESTAMP')],
+            'updated_at'        => ['type' => 'DATETIME', 'default' => new RawSql('CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP')],
             'total'             => ['type' => 'DECIMAL', 'constraint' => '10,2', 'default' => 0.00, 'unsigned' => true],
         ]);
         $this->forge->addKey('id', true);
@@ -156,7 +157,7 @@ class InitialiseMarketplace extends Migration
             'id'                  => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'auto_increment' => true],
             'customer_id'         => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
             'reference'           => ['type' => 'VARCHAR', 'constraint' => 50, 'unique' => true],
-            'order_date'          => ['type' => 'DATETIME', 'default' => new \CodeIgniter\Database\RawSql('CURRENT_TIMESTAMP')],
+            'order_date'          => ['type' => 'DATETIME', 'default' => new RawSql('CURRENT_TIMESTAMP')],
             'status'              => ['type' => 'ENUM', 'constraint' => ['PENDING_VALIDATION', 'PAID', 'PREPARING', 'SHIPPED', 'DELIVERED', 'CANCELLED'], 'default' => 'PENDING_VALIDATION'],
             'delivery_method'     => ['type' => 'VARCHAR', 'constraint' => 100],
             'delivery_street'     => ['type' => 'VARCHAR', 'constraint' => 255],
@@ -191,7 +192,7 @@ class InitialiseMarketplace extends Migration
             'product_id'        => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true],
             'rating'            => ['type' => 'TINYINT', 'constraint' => 1, 'unsigned' => true],
             'comment'           => ['type' => 'TEXT', 'null' => true],
-            'published_at'      => ['type' => 'DATETIME', 'default' => new \CodeIgniter\Database\RawSql('CURRENT_TIMESTAMP')],
+            'published_at'      => ['type' => 'DATETIME', 'default' => new RawSql('CURRENT_TIMESTAMP')],
             'moderation_status' => ['type' => 'ENUM', 'constraint' => ['PUBLISHED', 'REFUSED'], 'default' => 'PUBLISHED'],
         ]);
         $this->forge->addKey('id', true);
