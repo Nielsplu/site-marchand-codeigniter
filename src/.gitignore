@@ -129,4 +129,6 @@ _modules/*
 # Public Uploads
 #-------------------------
 public/uploads/*
-!public/uploads/index.html
+!public/uploads/products/
+public/uploads/products/*
+!public/uploads/products/.gitkeep
