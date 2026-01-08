@@ -34,7 +34,7 @@
                 <span class="badge-count">0</span>
             </a>
 
-            <?= view('Partial/welcomeButton', ['url' => '', 'label' => 'Connexion']) ?>
+            <?= view('Partials/welcomeButton', ['url' => '', 'label' => 'Connexion']) ?>
         </div>
     </header>
 
@@ -45,7 +45,7 @@
                 <h1>L'Art du Tapis,<br>tissé pour chez vous.</h1>
                 <p>Découvrez des pièces uniques, faites à la main par des artisans du monde entier. Authenticité et élégance garanties.</p>
                 <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
-                    <?= view('Partial/welcomeButton', ['url' => 'catalog', 'label' => 'Explorer le catalogue', 'padding' => 'px-[30px] py-[15px]']) ?>
+                    <?= view('Partials/welcomeButton', ['url' => 'catalog', 'label' => 'Explorer le catalogue', 'padding' => 'px-[30px] py-[15px]']) ?>
                 </div>
             </div>
         </section>

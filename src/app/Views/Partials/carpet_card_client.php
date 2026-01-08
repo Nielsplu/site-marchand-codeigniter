@@ -27,9 +27,12 @@
             <span class="text-2xl font-bold text-gray-900 font-sans"><?= $product->getFormattedPrice() ?></span>
             
             <!-- Buy Button -->
-            <button class="bg-gray-900 text-white px-5 py-2.5 rounded-full font-semibold text-sm inline-flex items-center justify-center gap-2 shadow-sm transition-all duration-300 hover:bg-gray-700 hover:-translate-y-0.5 hover:shadow-lg">
-                <span>Acheter</span>
-            </button>
+            <?= view('Partials/welcomeButton', [
+                'url' => base_url('product/' . $product->id), 
+                'label' => 'Acheter', 
+                'padding' => 'px-5 py-2.5', 
+                'customClass' => 'text-sm'
+            ]) ?>
         </div>
     </div>
 </article>
