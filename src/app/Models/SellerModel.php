@@ -38,6 +38,8 @@ class SellerModel extends Model
         ]
     ];
 
+    protected $beforeUpdate = ['checkStatusReset'];
+
 
     // Retrieves the complete profile of a seller with user info
     public function getFullProfile(int $userId)
@@ -78,5 +80,36 @@ class SellerModel extends Model
             'status' => SELLER_REFUSED,
             'refusal_reason' => $reason
         ]);
+    }
+
+    protected function checkStatusReset(array $data)
+    {
+        if (!isset($data['id'])) return $data;
+
+        $ids = (array)$data['id'];
+        $id = reset($ids);
+
+        $old = $this->find((int)$id);
+        if (!$old) return $data;
+
+        // Champs a verifier pour changement
+        $sensitive = ['shop_name', 'shop_description', 'siret'];
+        $changed = false;
+
+        foreach ($data['data'] as $key => $value) {
+            if (!in_array($key, $sensitive)) continue;
+            $oldVal = trim((string)$old->$key);
+            $newVal = trim((string)$value);
+            $oldVal = str_replace("\r\n", "\n", $oldVal);
+            $newVal = str_replace("\r\n", "\n", $newVal);
+            if ($oldVal !== $newVal) { $changed = true; break; }
+        }
+
+        if ($changed && $old->status !== SELLER_PENDING) {
+            $data['data']['status'] = SELLER_PENDING;
+            $data['data']['refusal_reason'] = null;
+        }
+
+        return $data;
     }
 }

@@ -7,6 +7,7 @@ use App\Models\OrderItemModel;
 
 class Orders extends SellerBaseController
 {
+    // Modèle pour les items de commande
     public function index()
     {
         $userId = $this->getSellerId();
@@ -17,7 +18,6 @@ class Orders extends SellerBaseController
         $pagedOrders = $this->orderItemModel->getSellerOrders($userId, 10);
         $pager       = $this->orderItemModel->pager;
 
-        //recupere les  id des commandes de la page actuelle
         $orderIds = [];
         foreach($pagedOrders as $po) {
             $orderIds[] = $po->id;
@@ -32,7 +32,7 @@ class Orders extends SellerBaseController
             foreach ($sales as $sale) {
                 $orderId = $sale->order_id;
                 
-                //si commande existe pas alors on l'initialise
+
                 if (!isset($orders[$orderId])) {
                     $orders[$orderId] = [
                         'info'  => $sale, 
@@ -40,7 +40,6 @@ class Orders extends SellerBaseController
                     ];
                 }
                 
-                // ajoute l'article a la commande
                 $orders[$orderId]['items'][] = $sale;
             }
         }
@@ -55,6 +54,7 @@ class Orders extends SellerBaseController
         ]);
     }
 
+    // Affiche les détails d'une commande
     public function show($id = null)
     {
         $userId = $this->getSellerId();
@@ -66,29 +66,25 @@ class Orders extends SellerBaseController
             return redirect()->to('seller/orders')->with('error', 'Commande introuvable.');
         }
 
-        // On restructure comme dans index
         $order = [
-            'info'  => $items[0], // Infos de la commande (date, client...) prises du 1er item
+            'info'  => $items[0],
             'items' => $items
         ];
 
         return view('seller/orders/show', ['order' => $order]);
     }
 
+    // Marque une commande comme expédiée
     public function ship($id)
     {
         $userId = $this->getSellerId();
         
-        // Verifier si le vendeur est bien concerné par cette commande
         $items = $this->orderItemModel->getItemsForOrders($userId, [$id]);
         
         if (empty($items)) {
             return redirect()->back()->with('error', 'Action non autorisée.');
         }
-
-        // On instancie OrderModel car on va modifier le statut global de la commande
-        // Note: Dans un système marketplace réel, il faudrait un statut par ligne (item)
-        // Ici on simplifie en changeant le statut global.
+        
         $orderModel = new \App\Models\OrderModel();
         
         // On check si la commande n'est pas déjà annulée

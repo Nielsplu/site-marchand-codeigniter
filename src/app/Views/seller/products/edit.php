@@ -158,14 +158,11 @@
                         </a>
                     </div>
                     <div class="flex items-center gap-3">
-                        <form action="<?= base_url('seller/products/' . $product->id) ?>" method="POST" onsubmit="return confirm('Supprimer définitivement ce produit ?');">
-                            <?= csrf_field() ?>
-                            <input type="hidden" name="_method" value="DELETE">
-                            <button type="submit" 
-                               class="px-4 py-2 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors border border-red-100">
+                        <a href="<?= base_url('seller/products/delete/' . $product->id) ?>" 
+                           onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce produit ? Cette action est irréversible.');"
+                           class="px-4 py-2 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors border border-red-100 flex items-center justify-center">
                                 Supprimer
-                            </button>
-                        </form>
+                        </a>
                         <button type="submit" class="px-6 py-2 bg-primary text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-shadow shadow-sm flex items-center gap-2">
                              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                              Enregistrer
@@ -251,7 +248,12 @@
 
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-1">État (Admin)</label>
-                                <input type="text" disabled value="<?= $product->product_status == 1 ? 'En attente' : ($product->product_status == 2 ? 'Validé' : 'Refusé') ?>" class="w-full rounded-lg border border-gray-200 bg-gray-100 text-gray-500 text-sm py-2.5 px-3 cursor-not-allowed">
+                                <?php 
+                                    $statusLabel = 'Refusé';
+                                    if ($product->product_status == STATUS_PENDING) $statusLabel = 'En attente';
+                                    elseif ($product->product_status == STATUS_APPROVED) $statusLabel = 'Validé';
+                                ?>
+                                <input type="text" disabled value="<?= esc($statusLabel) ?>" class="w-full rounded-lg border border-gray-200 bg-gray-100 text-gray-500 text-sm py-2.5 px-3 cursor-not-allowed">
                             </div>
                         </div>
                     </div>
@@ -266,7 +268,7 @@
                         <p class="text-sm text-muted">Ajoutez ou supprimez des photos de votre produit. (Max 5)</p>
                     </div>
                      <!-- Reset Gallery (Moved here) -->
-                    <a href="<?= base_url('seller/products/reset/' . $product->id) ?>" 
+                    <a href="<?= base_url('seller/products/reset-photos/' . $product->id) ?>" 
                         
                         class="text-xs text-amber-600 hover:text-amber-800 underline">
                         Tout supprimer
@@ -360,3 +362,6 @@
     </div>
 
 <?= $this->endSection() ?>
+
+<?= view('admin/partials/delete_modal') ?>
+<?= view('admin/partials/delete_modal_script') ?>

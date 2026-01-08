@@ -3,17 +3,17 @@
 namespace App\Controllers\Seller;
 
 use App\Controllers\BaseController;
-// Models communs
 use App\Models\CategoryModel;
 use App\Models\OrderItemModel;
 use App\Models\ProductModel;
 use App\Models\ProductPhotoModel;
 use App\Models\ReviewModel;
+use App\Models\SellerModel;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 use Psr\Log\LoggerInterface;
 
-//base controller pour les vendeur ca permet de simuler la connexion et de gerer les erreur
+
 class SellerBaseController extends BaseController
 {
     protected $productModel;
@@ -21,7 +21,9 @@ class SellerBaseController extends BaseController
     protected $reviewModel;
     protected $photoModel;
     protected $categoryModel;
+    protected $sellerModel;
 
+    // Initialisation des modèles communs aux controleurs vendeur
     public function initController(RequestInterface $request, ResponseInterface $response, LoggerInterface $logger)
     {
         parent::initController($request, $response, $logger);
@@ -31,13 +33,13 @@ class SellerBaseController extends BaseController
         $this->orderItemModel = new OrderItemModel();
         $this->reviewModel    = new ReviewModel();
         $this->photoModel     = new ProductPhotoModel(); 
-        $this->categoryModel  = new CategoryModel();    
+        $this->categoryModel  = new CategoryModel();
+        $this->sellerModel    = new SellerModel();
     }
 
     //Fonction a changer lors de la gestion des connexion vendeur 
     protected function getSellerId(): int
     {
-        //?seller_id=2
         if ($newId = $this->request->getGet('seller_id')) {
             session()->set('simulated_seller_id', (int)$newId);
         }
@@ -48,6 +50,7 @@ class SellerBaseController extends BaseController
     //renvoi une erreur propre soit en json si c du ajax soit en redirigean
     protected function responseOrFail($message, $code = 400, $isValidation = false)
     {
+        // Réponse AJAX
          if ($this->request->isAJAX()) {
              $data = $isValidation ? ['errors' => $message] : ['error' => $message];
              return $this->response->setJSON($data)->setStatusCode($code);

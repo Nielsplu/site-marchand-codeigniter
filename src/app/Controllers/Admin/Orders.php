@@ -6,6 +6,7 @@ use CodeIgniter\Exceptions\PageNotFoundException;
 
 class Orders extends AdminBaseController
 {
+    // Affiche la liste des commandes
     public function index()
     {
         $statusFilter = $this->request->getGet('status');
@@ -22,6 +23,7 @@ class Orders extends AdminBaseController
         return view('admin/orders/index', $data);
     }
 
+    // Affiche les détails d'une commande
     public function show($id)
     {
         $order = $this->orderModel->getOrderWithIdentity((int)$id);

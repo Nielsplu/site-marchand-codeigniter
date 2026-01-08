@@ -15,8 +15,7 @@ class Category extends Entity
         'id' => 'integer',
     ];
 
-    // Default image
-    // The function works but needs review
+    // Default image for categories
     public function getImage(): string
     {
         return $this->getImageUrl($this->attributes['image_url'] ?? null);

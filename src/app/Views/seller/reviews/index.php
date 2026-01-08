@@ -3,7 +3,6 @@
 <?= $this->section('header') ?>
     <?php
     $avg = $stats['avg_rating'] ?? 0;
-    // Generate stars for the header
     $starsHtml = '<div class="flex text-amber-500 gap-0.5 justify-end">';
     for($i=1; $i<=5; $i++) {
         $fillClass = $i <= round($avg) ? 'fill-current' : 'text-gray-200 fill-current';
@@ -32,7 +31,7 @@
         'subtitle' => 'Découvrez ce que les clients pensent de vos produits.',
         'action'   => $statsHtml,
         'theme'    => 'accent',
-        'initial'  => 'A'
+        'initial'  => 'S'
     ]) ?>
 <?= $this->endSection() ?>
 
@@ -75,7 +74,7 @@
 
                         <!-- Product Link -->
                         <div class="mb-4">
-                            <a href="<?= base_url('seller/products/edit/' . $review->product_id) ?>" class="text-xs font-medium text-accent hover:underline flex items-center gap-1">
+                            <a href="<?= base_url('seller/products/' . $review->product_id . '/edit') ?>" class="text-xs font-medium text-accent hover:underline flex items-center gap-1">
                                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
                                 Sur: <?= esc($review->product_title) ?>
                             </a>

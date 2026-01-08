@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <title><?= esc($title) ?></title>
@@ -25,13 +25,13 @@
         
         <header class="h-24 px-8 flex justify-between items-center bg-white/80 backdrop-blur-md border-b border-border sticky top-0 z-20">
             <div class="flex items-center gap-4">
-                <a href="<?= site_url('admin/orders') ?>" class="w-8 h-8 rounded-full border border-border flex items-center justify-center text-muted hover:bg-primary hover:text-white transition">
+                <a href="<?= site_url('admin/orders') ?>" class="w-8 h-8 rounded-full border border-border flex items-center justify-center text-muted hover:bg-primary hover:text-white transition" title="Retour aux commandes">
                     ←
                 </a>
                 <div>
-                    <h1 class="font-serif text-2xl font-bold text-primary">Order <span class="text-accent italic">#<?= esc($order->reference) ?></span></h1>
+                    <h1 class="font-serif text-2xl font-bold text-primary">Commande <span class="text-accent italic">#<?= esc($order->reference) ?></span></h1>
                     <p class="text-muted text-xs font-bold uppercase tracking-widest">
-                        From <?= date('d/m/Y at H:i', strtotime($order->order_date)) ?>
+                        Passée le <?= date('d/m/Y à H:i', strtotime($order->order_date)) ?>
                     </p>
                 </div>
             </div>
@@ -58,7 +58,7 @@
                 
                 <div class="lg:col-span-2 space-y-6">
                     <div class="bg-white p-6 rounded-2xl shadow-sm border border-border">
-                        <h2 class="text-xs font-bold uppercase text-muted mb-6 tracking-widest border-b border-border pb-2">Customer Information</h2>
+                        <h2 class="text-xs font-bold uppercase text-muted mb-6 tracking-widest border-b border-border pb-2">Informations Client</h2>
                         <div class="flex items-start gap-4">
                             <div class="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center text-xl">
                                 👤
@@ -66,19 +66,19 @@
                             <div>
                                 <p class="font-serif text-xl font-bold text-primary"><?= esc($order->firstname) ?> <?= esc($order->lastname) ?></p>
                                 <p class="text-sm text-muted mt-1"><?= esc($order->email) ?></p>
-                                <p class="text-sm text-muted">Tel : <?= esc($order->phone ?? 'Not provided') ?></p>
+                                <p class="text-sm text-muted">Tél : <?= esc($order->phone ?? 'Non renseigné') ?></p>
                             </div>
                         </div>
                     </div>
 
                     <div class="bg-white p-6 rounded-2xl shadow-sm border border-border">
-                        <h2 class="text-xs font-bold uppercase text-muted mb-6 tracking-widest border-b border-border pb-2">Delivery</h2>
+                        <h2 class="text-xs font-bold uppercase text-muted mb-6 tracking-widest border-b border-border pb-2">Livraison</h2>
                         <div class="flex gap-4">
                             <div class="w-12 h-12 rounded-full bg-orange-50 text-accent flex items-center justify-center text-xl">
                                 📍
                             </div>
                             <div>
-                                <p class="font-bold text-primary mb-1">Delivery Address</p>
+                                <p class="font-bold text-primary mb-1">Adresse de livraison</p>
                                 <p class="text-sm text-muted leading-relaxed">
                                     <?= esc($order->delivery_street) ?><br>
                                     <?= esc($order->delivery_postal_code) ?> <?= esc($order->delivery_city) ?><br>
@@ -97,16 +97,16 @@
                     <div class="bg-primary text-white p-8 rounded-2xl shadow-xl sticky top-8">
                         
                         <h2 class="text-xs font-bold uppercase opacity-50 mb-8 tracking-widest border-b border-white/10 pb-4">
-                            Financial Summary
+                            Récapitulatif financier
                         </h2>
                         
                         <div class="space-y-4 mb-8">
                             <div class="flex justify-between items-center text-sm">
-                                <span class="opacity-70 font-medium">Subtotal</span>
+                                <span class="opacity-70 font-medium">Sous-total</span>
                                 <span class="font-bold"><?= number_format($order->total_ttc - $order->shipping_fees, 2, ',', ' ') ?> €</span>
                             </div>
                             <div class="flex justify-between items-center text-sm">
-                                <span class="opacity-70 font-medium">Shipping Fees</span>
+                                <span class="opacity-70 font-medium">Frais de port</span>
                                 <span class="text-green-400 font-bold">+ <?= number_format($order->shipping_fees, 2, ',', ' ') ?> €</span>
                             </div>
                         </div>
@@ -115,12 +115,12 @@
 
                         <div class="flex flex-col gap-1">
                             <div class="flex justify-between items-end">
-                                <span class="font-bold text-lg text-white">Total (incl. tax)</span>
+                                <span class="font-bold text-lg text-white">Total TTC</span>
                                 <span class="font-serif text-4xl font-bold text-accent tracking-tight">
                                     <?= number_format($order->total_ttc, 2, ',', ' ') ?> <span class="text-2xl">€</span>
                                 </span>
                             </div>
-                            <p class="text-[10px] text-right opacity-40 italic">VAT included according to current rates</p>
+                            <p class="text-[10px] text-right opacity-40 italic">TVA incluse selon les taux en vigueur</p>
                         </div>
                         
                     </div>

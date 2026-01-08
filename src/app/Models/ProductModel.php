@@ -36,7 +36,8 @@ class ProductModel extends Model
     protected $updatedField  = 'updated_at';
 
     protected $beforeInsert = ['generateAlias'];
-    protected $beforeUpdate = ['generateAlias'];
+    protected $beforeUpdate = ['generateAlias', 'checkStatusReset'];
+    protected $afterDelete  = ['cleanupDependencies'];
 
     protected $validationRules = [
         'title'            => 'required|min_length[3]|max_length[150]',
@@ -49,7 +50,9 @@ class ProductModel extends Model
     // recupere les produits en attente
     public function getPendingProductsPaginated(int $perPage = 5)
     {
-        return $this->select('products.*, sellers.shop_name, (SELECT file_name FROM product_photos WHERE product_id = products.id LIMIT 1) as image')
+        return $this->select('products.*, sellers.shop_name')
+                    ->select('(SELECT file_name FROM product_photos WHERE product_id = products.id LIMIT 1) as image')
+                    ->select('(SELECT GROUP_CONCAT(file_name ORDER BY display_order ASC SEPARATOR ",") FROM product_photos WHERE product_id = products.id) as images')
                     ->join('sellers', 'sellers.user_id = products.seller_id')
                     ->where('products.product_status', STATUS_PENDING)
                     ->orderBy('products.created_at', 'ASC')
@@ -227,6 +230,70 @@ class ProductModel extends Model
         if (isset($data['data']['title']) && empty($data['data']['alias'])) {
             $data['data']['alias'] = url_title($data['data']['title'], '-', true);
         }
+        return $data;
+    }
+
+    protected function checkStatusReset(array $data)
+    {
+        if (!isset($data['id'])) return $data;
+
+        // data['id'] peut etre un array (batch update) ou int
+        $ids = (array)$data['id'];
+        $id = reset($ids); 
+
+        $oldProduct = $this->find($id);
+        if (!$oldProduct) return $data;
+
+        $hasChanged = false;
+        // Champs qui nécessitent une revalidation
+        $sensitiveFields = [
+            'title', 'price', 'category_id', 
+            'short_description', 'long_description', 
+            'dimensions', 'material'
+        ];
+
+        foreach ($data['data'] as $key => $value) {
+            // On ignore les champs non concernés ou techniques
+            if (!in_array($key, $sensitiveFields)) continue;
+
+            $oldVal = trim((string)$oldProduct->$key);
+            $newVal = trim((string)$value);
+            
+            // Normalisation EOL
+            $oldVal = str_replace("\r\n", "\n", $oldVal);
+            $newVal = str_replace("\r\n", "\n", $newVal);
+
+            if ($oldVal !== $newVal) {
+                $hasChanged = true;
+                break;
+            }
+        }
+
+        // Si le produit n'est pas "En attente" et qu'il y a des modifs sensibles
+        // OU si le produit était REFUSÉ (on veut qu'il soit re-vérifié si modification)
+        // Note : Si REFUSÉ, on pourrait vouloir que TOUTE modif déclenche le reset. 
+        // Ici on se base sur les champs sensibles pour simplifier.
+        if ($hasChanged && $oldProduct->product_status !== STATUS_PENDING) {
+            $data['data']['product_status'] = STATUS_PENDING;
+            $data['data']['refusal_reason'] = null;
+        }
+
+        return $data;
+    }
+
+    protected function cleanupDependencies(array $data)
+    {
+        if (empty($data['id'])) return $data;
+
+        $ids = (array)$data['id'];
+        $db = \Config\Database::connect();
+
+        // Suppression des avis
+        $db->table('reviews')->whereIn('product_id', $ids)->delete();
+        
+        // Suppression des paniers
+        $db->table('cart_items')->whereIn('product_id', $ids)->delete();
+
         return $data;
     }
 

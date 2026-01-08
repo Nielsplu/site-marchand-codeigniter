@@ -4,6 +4,7 @@ namespace App\Controllers\Seller;
 
 class Dashboard extends SellerBaseController
 {
+    // Affiche le tableau de bord vendeur
     public function index()
     {
         $userId = $this->getSellerId();

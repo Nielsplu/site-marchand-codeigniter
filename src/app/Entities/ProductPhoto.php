@@ -21,7 +21,6 @@ class ProductPhoto extends Entity
         $file = $this->attributes['file_name'] ?? null;
         if (!$file) return '';
         
-        // Organized structure: products/{id}/{file}
         return $this->getImageUrl('products/' . $this->attributes['product_id'] . '/' . $file);
     }
 

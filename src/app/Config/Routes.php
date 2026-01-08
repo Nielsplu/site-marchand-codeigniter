@@ -88,6 +88,7 @@ $routes->group('seller', ['namespace' => 'App\Controllers\Seller'], function ($r
     $routes->post('products/upload-photos/(:num)', 'Products::uploadPhotos/$1');
     $routes->get('products/delete-photo/(:num)', 'Products::deletePhoto/$1'); 
     $routes->get('products/reset-photos/(:num)', 'Products::resetPhotos/$1');
+    $routes->get('products/delete/(:num)', 'Products::delete/$1');
 
     $routes->resource('products');
 

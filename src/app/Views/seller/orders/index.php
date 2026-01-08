@@ -20,7 +20,7 @@
         'subtitle' => 'Suivez les achats de vos produits et votre chiffre d\'affaires.',
         'action'   => $statsHtml,
         'theme'    => 'accent',
-        'initial'  => 'C'
+        'initial'  => 'S'
     ]) ?>
 <?= $this->endSection() ?>
 
