@@ -5,6 +5,7 @@
     <meta charset="utf-8">
     <title>TapisMarket - Accueil</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
+    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="<?= base_url('Styles/style.css') ?>">
     <link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -33,9 +34,7 @@
                 <span class="badge-count">0</span>
             </a>
 
-            <a href="#" class="btn-primary">
-                <span>Connexion</span>
-            </a>
+            <?= view('Partial/welcomeButton', ['url' => '', 'label' => 'Connexion']) ?>
         </div>
     </header>
 
@@ -46,7 +45,7 @@
                 <h1>L'Art du Tapis,<br>tissé pour chez vous.</h1>
                 <p>Découvrez des pièces uniques, faites à la main par des artisans du monde entier. Authenticité et élégance garanties.</p>
                 <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
-                    <a href="#" class="btn-primary" style="padding: 15px 30px;">Explorer le catalogue</a>
+                    <?= view('Partial/welcomeButton', ['url' => 'catalog', 'label' => 'Explorer le catalogue', 'padding' => 'px-[30px] py-[15px]']) ?>
                 </div>
             </div>
         </section>
