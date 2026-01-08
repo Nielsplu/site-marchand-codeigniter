@@ -11,16 +11,10 @@ class UserModel extends Model
     protected $primaryKey       = 'id';
 
     protected $useAutoIncrement = true;
-    protected $returnType       = User::class; 
+    protected $returnType       = \App\Entities\User::class; 
     protected $useSoftDeletes   = false;  
     protected $protectFields    = true;
-    protected $allowedFields = [
-        'email',
-        'password', 
-        'lastname', 'firstname',
-        'created_at', 
-        'role' 
-    ];
+    protected $allowedFields = ['email', 'password', 'lastname', 'firstname', 'created_at', 'role'];
 
     protected $useTimestamps = true;       
     protected $createdField  = 'created_at'; 

@@ -8,7 +8,8 @@ class InitialiseMarketplace extends Migration
 {
     public function up()
     {
-        $this->db->disableForeignKeyChecks();
+        // $this->db->disableForeignKeyChecks();
+        $this->db->query('SET FOREIGN_KEY_CHECKS=0');
 
         // USERS
         $this->forge->addField([
@@ -201,16 +202,19 @@ class InitialiseMarketplace extends Migration
         $this->forge->addUniqueKey(['customer_id', 'product_id']);
         $this->forge->createTable('reviews', true);
 
-        $this->db->enableForeignKeyChecks();
+        // $this->db->enableForeignKeyChecks();
+        $this->db->query('SET FOREIGN_KEY_CHECKS=1');
     }
 
     public function down()
     {
-        $this->db->disableForeignKeyChecks();
+        // $this->db->disableForeignKeyChecks();
+        $this->db->query('SET FOREIGN_KEY_CHECKS=0');
         $tables = ['reviews', 'order_items', 'orders', 'cart_items', 'carts', 'product_photos', 'products', 'categories', 'addresses', 'administrators', 'sellers', 'customers', 'users'];
         foreach ($tables as $table) {
             $this->forge->dropTable($table, true);
         }
-        $this->db->enableForeignKeyChecks();
+        // $this->db->enableForeignKeyChecks();
+        $this->db->query('SET FOREIGN_KEY_CHECKS=1');
     }
 }

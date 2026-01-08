@@ -34,7 +34,13 @@
             <ul class="nav-links">
                 <li><a href="<?= base_url('/') ?>">Accueil</a></li>
                 <li><a href="<?= base_url('catalog') ?>">Catalogue</a></li> 
-                <li><a href="#">Mon Compte</a></li>
+                <li>
+                    <?php if(session()->has('user')): ?>
+                        <a href="#">Mon Compte</a>
+                    <?php else: ?>
+                        <a href="<?= base_url('auth/login') ?>">Mon Compte</a>
+                    <?php endif; ?>
+                </li>
             </ul>
         </nav>
         <div class="header-actions">
@@ -44,6 +50,7 @@
                 <span class="badge-count">0</span>
             </a>
             <?php if(session()->has('user')): ?>
+                <span class="text-sm font-semibold text-primary mr-4">Bonjour, <?= esc(session('user')->firstname) ?></span>
                 <a href="<?= base_url('auth/logout') ?>" class="btn-primary"><span>Déconnexion</span></a>
             <?php else: ?>
                 <a href="<?= base_url('auth/login') ?>" class="btn-primary"><span>Connexion</span></a>
@@ -67,6 +74,7 @@
                     </div>
                 <?php endif; ?>
                 <form action="<?= base_url('auth/login') ?>" method="post">
+                    <?= csrf_field() ?>
                     <div class="mb-5">
                         <label for="email" class="block text-sm font-semibold mb-2">Email</label>
                         <input type="email" name="email" id="email" class="w-full px-4 py-3 rounded-lg border border-border focus:outline-none focus:border-accent bg-white" placeholder="exemple@mail.com" value="<?= old('email') ?>" required>

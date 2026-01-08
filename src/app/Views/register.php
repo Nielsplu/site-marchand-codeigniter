@@ -32,7 +32,13 @@
             <ul class="nav-links">
                 <li><a href="<?= base_url('/') ?>">Accueil</a></li>
                 <li><a href="<?= base_url('catalog') ?>">Catalogue</a></li>
-                <li><a href="#">Mon Compte</a></li>
+                <li>
+                    <?php if(session()->has('user')): ?>
+                        <a href="#">Mon Compte</a>
+                    <?php else: ?>
+                        <a href="<?= base_url('auth/login') ?>">Mon Compte</a>
+                    <?php endif; ?>
+                </li>
             </ul>
         </nav>
         <div class="header-actions">
@@ -42,6 +48,7 @@
                 <span class="badge-count">0</span>
             </a>
             <?php if(session()->has('user')): ?>
+                <span class="text-sm font-semibold text-primary mr-4">Bonjour, <?= esc(session('user')->firstname) ?></span>
                 <a href="<?= base_url('auth/logout') ?>" class="btn-primary"><span>Déconnexion</span></a>
             <?php else: ?>
                 <a href="<?= base_url('auth/login') ?>" class="btn-primary"><span>Connexion</span></a>
@@ -54,6 +61,15 @@
             <div class="w-full max-w-md px-8 py-12">
                 <h1 style="font-size: 2.5rem; margin-bottom: 0.5rem;">Créer un compte</h1>
                 <p class="text-muted mb-8">Rejoignez-nous et découvrez nos collections.</p>
+                <?php if(session()->getFlashdata('errors')): ?>
+                    <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
+                        <ul class="list-disc pl-5">
+                        <?php foreach(session()->getFlashdata('errors') as $error): ?>
+                            <li><?= esc($error) ?></li>
+                        <?php endforeach ?>
+                        </ul>
+                    </div>
+                <?php endif; ?>
                 <?php if(session()->getFlashdata('error')): ?>
                     <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
                         <span class="block sm:inline"><?= session()->getFlashdata('error') ?></span>
@@ -65,9 +81,29 @@
                     </div>
                 <?php endif; ?>
                 <form action="<?= base_url('auth/register') ?>" method="post">
+                    <?= csrf_field() ?>
+                    <div class="grid grid-cols-2 gap-4 mb-5">
+                       <div>
+                            <label for="firstname" class="block text-sm font-semibold mb-2">Prénom</label>
+                            <input type="text" name="firstname" id="firstname" class="w-full px-4 py-3 rounded-lg border border-border focus:outline-none focus:border-accent bg-white" placeholder="Jean" value="<?= old('firstname') ?>" required>
+                       </div>
+                       <div>
+                            <label for="lastname" class="block text-sm font-semibold mb-2">Nom</label>
+                            <input type="text" name="lastname" id="lastname" class="w-full px-4 py-3 rounded-lg border border-border focus:outline-none focus:border-accent bg-white" placeholder="Dupont" value="<?= old('lastname') ?>" required>
+                       </div>
+                    </div>
                     <div class="mb-5">
-                        <label for="name" class="block text-sm font-semibold mb-2">Nom complet</label>
-                        <input type="text" name="name" id="name" class="w-full px-4 py-3 rounded-lg border border-border focus:outline-none focus:border-accent bg-white" placeholder="Jean Dupont" value="<?= old('name') ?>" required>
+                         <label class="block text-sm font-semibold mb-2">Vous êtes ?</label>
+                         <div class="flex gap-4">
+                             <label class="flex items-center gap-2 cursor-pointer">
+                                 <input type="radio" name="role" value="client" class="text-accent focus:ring-accent" <?php if(old('role') !== 'vendeur') echo 'checked'; ?>>
+                                 <span>Client</span>
+                             </label>
+                             <label class="flex items-center gap-2 cursor-pointer">
+                                 <input type="radio" name="role" value="vendeur" class="text-accent focus:ring-accent" <?php if(old('role') === 'vendeur') echo 'checked'; ?>>
+                                 <span>Vendeur</span>
+                             </label>
+                         </div>
                     </div>
                     <div class="mb-5">
                         <label for="email" class="block text-sm font-semibold mb-2">Email</label>

@@ -21,8 +21,14 @@
         <nav>
             <ul class="nav-links">
                 <li><a href="<?= base_url('/') ?>" class="active">Accueil</a></li>
-                <li><a href="#">Catalogue</a></li> 
-                <li><a href="#">Mon Compte</a></li>
+                <li><a href="<?= base_url('catalog') ?>">Catalogue</a></li> 
+                <li>
+                    <?php if(session()->has('user')): ?>
+                        <a href="#">Mon Compte</a>
+                    <?php else: ?>
+                        <a href="<?= base_url('auth/login') ?>">Mon Compte</a>
+                    <?php endif; ?>
+                </li>
             </ul>
         </nav>
 
@@ -32,9 +38,14 @@
                 <span class="badge-count">0</span>
             </a>
 
-            <a href="<?= base_url('auth/login') ?>" class="btn-primary">
-                <span>Connexion</span>
-            </a>
+            <?php if(session()->has('user')): ?>
+                <span class="text-sm font-semibold text-primary mr-4">Bonjour, <?= esc(session('user')->firstname) ?></span>
+                <a href="<?= base_url('auth/logout') ?>" class="btn-primary"><span>Déconnexion</span></a>
+            <?php else: ?>
+                <a href="<?= base_url('auth/login') ?>" class="btn-primary">
+                    <span>Connexion</span>
+                </a>
+            <?php endif; ?>
         </div>
     </header>
 
