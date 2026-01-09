@@ -77,7 +77,7 @@ class Auth extends BaseController
 
     public function logout()
     {
-        session()->remove('user');
+        logout_user();
         return redirect()->to('/');
     }
 }
