@@ -12,6 +12,7 @@ $routes->set404Override();
 
 //Publique
 $routes->get('/', 'Home::index');
+$routes->get('cart', 'Cart::index'); // Route Cart
 
 $routes->group('auth', function ($routes) {
     $routes->get('login', 'Auth::login');
