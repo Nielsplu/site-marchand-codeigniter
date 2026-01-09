@@ -50,6 +50,14 @@ class Checkout extends BaseController
             return redirect()->to('cart');
         }
 
+        // Vérification ultime des stocks avant validation
+        $productModel = model('App\Models\ProductModel');
+        foreach ($items as $item) {
+            if (!$productModel->hasSufficientStock($item->product_id, $item->quantity)) {
+                return redirect()->to('cart')->with('error', "Stock insuffisant pour l'article : " . $item->title);
+            }
+        }
+
         // Validation des champs du formulaire
         $rules = [
             'address'     => 'required|min_length[5]',
@@ -68,10 +76,10 @@ class Checkout extends BaseController
             ]);
         }
         
-        // Création de la commande
+        // Données de la commande
         $orderData = [
             'customer_id' => $this->userId,
-            'status'      => 'PAID', // Défini dans Constants.php
+            'status'      => defined('ORDER_PAID') ? ORDER_PAID : 'PAID',
             'total_ttc'   => $cart->total,
             'shipping_fees' => 0,
             'delivery_method' => 'Standard',
@@ -81,27 +89,12 @@ class Checkout extends BaseController
             'delivery_country' => 'France',
         ];
         
-        $orderId = $this->orderModel->insert($orderData);
+        // Création de la commande via le modèle (gère transaction + stocks + vidage panier)
+        $orderId = $this->orderModel->createOrderFromCart($this->userId, $orderData, $cart, $items);
         
         if (!$orderId) {
              return redirect()->back()->withInput()->with('error', 'Erreur lors de la création de la commande');
         }
-
-        // Transfert des articles du panier vers la commande
-        $db = \Config\Database::connect();
-        $builder = $db->table('order_items');
-
-        foreach ($items as $item) {
-            $builder->insert([
-                'order_id'   => $orderId,
-                'product_id' => $item->product_id,
-                'quantity'   => $item->quantity,
-                'unit_price' => $item->price
-            ]);
-        }
-
-        // Vidage du panier après validation
-        $this->cartModel->emptyCart($cart->id);
 
         return view('order_success');
     }

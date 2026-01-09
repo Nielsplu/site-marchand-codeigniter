@@ -45,6 +45,22 @@ class ProductModel extends Model
         'category_id'      => 'required|integer',
     ];
 
+    // Méthode pour vérifier si le stock est suffisant
+    public function hasSufficientStock(int $productId, int $quantity): bool
+    {
+        $product = $this->find($productId);
+        return $product && $product->stock_available >= $quantity;
+    }
+
+    // Méthode pour décrémenter le stock
+    public function decrementStock(int $productId, int $quantity)
+    {
+        $product = $this->find($productId);
+        if ($product) {
+            $newStock = max(0, $product->stock_available - $quantity);
+            $this->update($productId, ['stock_available' => $newStock]);
+        }
+    }
 
     // Get pending products
     public function getPendingProductsPaginated(int $perPage = 5)
@@ -142,32 +158,11 @@ class ProductModel extends Model
     }
 
 
-    public function decrementStock(int $productId, int $quantity)
-    {
-        return $this->where('id', $productId)
-                    ->decrement('stock_available', $quantity);
-    }
-
     public function incrementStock(int $productId, int $quantity)
     {
         return $this->where('id', $productId)
                     ->increment('stock_available', $quantity);
     }
-
-    public function checkSufficientStock(int $productId, int $requestedQuantity): bool
-    {
-        $product = $this->select('stock_available')
-                        ->where('id', $productId)
-                        ->first();
-
-        if (!$product) {
-            return false; 
-        }
-
-        return $product->stock_available >= $requestedQuantity;
-    }
-
-   
 
     //for admin, products pending validation
     public function getProductsPendingValidation()

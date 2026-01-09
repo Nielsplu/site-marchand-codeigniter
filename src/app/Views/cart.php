@@ -40,6 +40,11 @@
     <main>
         <?php if (!empty($items)): ?>
             <div class="section-container" style="padding-bottom: 20px;">
+                <?php if (session()->getFlashdata('error')): ?>
+                    <div style="background: #fee; color: #c00; padding: 15px; border-radius: 8px; margin-bottom: 20px; font-weight: 500;">
+                        ⚠️ <?= session()->getFlashdata('error') ?>
+                    </div>
+                <?php endif; ?>
                 <h2 style="font-size:2rem;">Votre Panier (<?= count($items) ?>)</h2>
             </div>
 
@@ -60,7 +65,14 @@
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="product_id" value="<?= $item->product_id ?>">
                                         <select name="quantity" onchange="this.form.submit()" style="margin-top:5px; padding: 4px; border-radius:4px;">
-                                            <?php for ($i = 1; $i <= 10; $i++): ?>
+                                            <?php 
+                                            // Limite la quantité sélectionnable au stock disponible (max 10 pour l'UX par défaut, mais respecte le stock)
+                                            $maxQty = ($item->stock_available < 10) ? $item->stock_available : 10;
+                                            // S'assurer qu'au moins 1 est toujours sélectionnable même si stock buggé à 0 (devrait être géré en amont mais sécurité UX)
+                                            $maxQty = max(1, $maxQty);
+                                            
+                                            for ($i = 1; $i <= $maxQty; $i++): 
+                                            ?>
                                                 <option value="<?= $i ?>" <?= ($item->quantity == $i) ? 'selected' : '' ?>><?= $i ?></option>
                                             <?php endfor; ?>
                                         </select>

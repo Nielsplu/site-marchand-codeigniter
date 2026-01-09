@@ -66,8 +66,15 @@ class Cart extends BaseController
         $quantity = (int) $this->request->getPost('quantity');
 
         if ($productId && $quantity > 0) {
-            $this->cartItemModel->updateQuantity($cart->id, $productId, $quantity);
-            $this->cartModel->updateTotal($cart->id);
+            // Vérification du stock via le modèle
+            $productModel = model('App\Models\ProductModel');
+
+            if ($productModel->hasSufficientStock($productId, $quantity)) {
+                $this->cartItemModel->updateQuantity($cart->id, $productId, $quantity);
+                $this->cartModel->updateTotal($cart->id);
+            } else {
+                return redirect()->to('cart')->with('error', 'Stock insuffisant pour ce produit.');
+            }
         }
 
         return redirect()->to('cart');
@@ -90,8 +97,22 @@ class Cart extends BaseController
         $quantity = (int) ($this->request->getPost('quantity') ?? 1);
 
         if ($productId) {
-            $this->cartItemModel->addItem($cart->id, $productId, $quantity);
-            $this->cartModel->updateTotal($cart->id);
+            // Vérification du stock cumulé
+            $productModel = model('App\Models\ProductModel');
+            
+            // On regarde combien on en a déjà dans le panier
+            $existingItem = $this->cartItemModel->where('cart_id', $cart->id)
+                                                ->where('product_id', $productId)
+                                                ->first();
+            $existingQty = $existingItem ? $existingItem->quantity : 0;
+            $totalQtyToCheck = $existingQty + $quantity;
+
+            if ($productModel->hasSufficientStock($productId, $totalQtyToCheck)) {
+                $this->cartItemModel->addItem($cart->id, $productId, $quantity);
+                $this->cartModel->updateTotal($cart->id);
+            } else {
+                 return redirect()->back()->with('error', 'Stock insuffisant.');
+            }
         }
 
         return redirect()->to('cart');
