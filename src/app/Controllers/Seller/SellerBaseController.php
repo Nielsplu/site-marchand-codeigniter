@@ -44,11 +44,7 @@ class SellerBaseController extends BaseController
             session()->set('simulated_seller_id', (int)$newId);
         }
         
-<<<<<<< HEAD
-        return (int)(session()->get('simulated_seller_id') ?? 5);
-=======
         return (int)(session()->get('simulated_seller_id') ?? 1);
->>>>>>> 14-creaton-vue-vendeur-gestion-de-l-uploads-des-images
     }
  
     //renvoi une erreur propre soit en json si c du ajax soit en redirigean

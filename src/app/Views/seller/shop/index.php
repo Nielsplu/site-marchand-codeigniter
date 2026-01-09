@@ -39,18 +39,13 @@
         <div class="flex items-center justify-between">
             <h2 class="text-xl font-bold">Informations</h2>
             <?php if(isset($shop->status)):
-<<<<<<< HEAD
                 $status = $shop->status;
-=======
-                $status = (int)$shop->status;
->>>>>>> 14-creaton-vue-vendeur-gestion-de-l-uploads-des-images
                 $label = null; $cls = '';
                 if (defined('SELLER_PENDING') && $status === SELLER_PENDING) { $label='En attente'; $cls='bg-yellow-100 text-yellow-800'; }
                 if (defined('SELLER_VALIDATED') && $status === SELLER_VALIDATED) { $label='Validé'; $cls='bg-green-100 text-green-800'; }
                 if (defined('SELLER_REFUSED') && $status === SELLER_REFUSED) { $label='Refusé'; $cls='bg-red-100 text-red-800'; }
                 if (defined('SELLER_SUSPENDED') && $status === SELLER_SUSPENDED) { $label='Suspendu'; $cls='bg-orange-100 text-orange-800'; }
                 if ($label): ?>
-<<<<<<< HEAD
                     <div class="text-right">
                         <span class="px-3 py-1 rounded-full text-xs font-bold <?= $cls ?>"><?= esc($label) ?></span>
                         <?php if ($status === SELLER_REFUSED && !empty($shop->refusal_reason)): ?>
@@ -59,9 +54,6 @@
                             </p>
                         <?php endif; ?>
                     </div>
-=======
-                    <span class="px-3 py-1 rounded-full text-xs font-bold <?= $cls ?>"><?= esc($label) ?></span>
->>>>>>> 14-creaton-vue-vendeur-gestion-de-l-uploads-des-images
                 <?php endif; endif; ?>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">

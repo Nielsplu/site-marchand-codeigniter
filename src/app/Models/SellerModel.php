@@ -57,7 +57,7 @@ class SellerModel extends Model
     // Retrieves pending sellers
     public function getSellersPendingValidation(int $perPage = 20)
     {
-        return $this->select('sellers.user_id, sellers.shop_name, sellers.siret, sellers.status, users.created_at as registration_date, users.email')
+        return $this->select('sellers.user_id, sellers.shop_name, sellers.shop_description, sellers.siret, sellers.status, users.created_at as registration_date, users.email')
                     ->join('users', 'users.id = sellers.user_id') 
                     ->where('status', SELLER_PENDING)
                     ->orderBy('users.created_at', 'ASC')

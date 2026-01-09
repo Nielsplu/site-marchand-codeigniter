@@ -12,57 +12,69 @@ use App\Models\UserModel;
 use App\Models\AddressModel;
 use App\Models\ReviewModel;
 use App\Models\CustomerModel;
+Use RuntimeException;
 
 class ClientBaseController extends BaseController
 {
-    protected $orderModel;
-    protected $orderItemModel;
-    protected $userModel;
-    protected $addressModel;
-    protected $reviewModel;
-    protected $customerModel;
-    protected $clientData = [];
+    protected array $clientData = [];
+    
+    private array $loadedModels = [];
 
+    // Initialisation des modèles communs et des données client
     public function initController(RequestInterface $request, ResponseInterface $response, LoggerInterface $logger)
     {
         parent::initController($request, $response, $logger);
-
-        $this->orderModel     = new OrderModel();
-        $this->orderItemModel = new OrderItemModel();
-        $this->userModel      = new UserModel();
-        $this->addressModel   = new AddressModel();
-        $this->reviewModel    = new ReviewModel();
-        $this->customerModel  = new CustomerModel();
-
-        // Common data for views
-        // Ensure user is not null to avoid crashes in views
-        $user = $this->getCurrentUser();
-        if (!$user) {
-            // Force logout if user not found (e.g. deleted account or session issue)
-            if (!url_is('auth/login')) {
-                 header('Location: ' . site_url('auth/logout'));
-                 exit;
-            }
-        }
-        $this->clientData['user'] = $user;
+        $this->clientData['user'] = $this->getCurrentUser();
     }
 
+    // Chargement dynamique des modèles
+    public function __get($name)
+    {
+        // Si le modèle a déjà été chargé, on le retourne
+        if (isset($this->loadedModels[$name])) {
+            return $this->loadedModels[$name];
+        }
+
+        $modelMap = [
+            'orderModel'     => OrderModel::class,
+            'orderItemModel' => OrderItemModel::class, 
+            'customerModel'  => CustomerModel::class,
+            'addressModel'   => AddressModel::class,
+            'reviewModel'    => ReviewModel::class,
+            'userModel'      => UserModel::class,
+        ];
+
+        // Si le modèle demandé est dans la map, on l'instancie
+        if (array_key_exists($name, $modelMap)) {
+            $class = $modelMap[$name];
+            $this->loadedModels[$name] = new $class();
+            return $this->loadedModels[$name];
+        }
+
+        return null;
+    }
+
+    // Récupération de l'ID utilisateur depuis la session
     protected function getUserId(): int
     {
-        // For development/testing if no session, defaulting to 1 or similar if needed, 
-        // but typically session()->get('user_id')
-        // Assuming AuthFilter handles access, so we just get ID.
         if (!session()->has('user_id')) {
-            // BYPASS FOR TESTING: default to user 1 if not logged in
-            return 10;
+            if (getenv('CI_ENVIRONMENT') === 'development') return 10;
+            
+            throw new RuntimeException('Utilisateur non identifié.');
         }
-        return (int)session()->get('user_id');
+
+        return (int) session()->get('user_id');
     }
 
+    // Récupération du profil complet de l'utilisateur courant
     protected function getCurrentUser()
     {
-        $userId = $this->getUserId();
-        // Use CustomerModel to get full profile (User + Customer data)
-        return $this->customerModel->getFullProfile($userId);
+        try {
+            $userId = $this->getUserId();
+            // Récupération du profil complet via le modèle customerModel intercepte par le __get
+            return $this->customerModel->getFullProfile($userId);
+        } catch (RuntimeException $e) {
+            return null;
+        }
     }
 }

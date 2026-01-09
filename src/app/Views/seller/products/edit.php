@@ -144,7 +144,7 @@
         <?php else: ?>
             <!-- CASE 2: Product Edit Form -->
             
-            <form action="<?= base_url('seller/products/' . $product->id) ?>" method="POST" class="space-y-8">
+            <form action="<?= base_url('seller/products/' . $product->id) ?>" method="POST" enctype="multipart/form-data" class="space-y-8">
                 <?= csrf_field() ?>
                 <input type="hidden" name="_method" value="PUT">
 
@@ -253,7 +253,6 @@
                                     if ($product->product_status == STATUS_PENDING) $statusLabel = 'En attente';
                                     elseif ($product->product_status == STATUS_APPROVED) $statusLabel = 'Validé';
                                 ?>
-<<<<<<< HEAD
                                 <div class="flex flex-col gap-2">
                                     <input type="text" disabled value="<?= esc($statusLabel) ?>" class="w-full rounded-lg border border-gray-200 bg-gray-100 text-gray-500 text-sm py-2.5 px-3 cursor-not-allowed">
                                     
@@ -264,114 +263,83 @@
                                         </div>
                                     <?php endif; ?>
                                 </div>
-=======
-                                <input type="text" disabled value="<?= esc($statusLabel) ?>" class="w-full rounded-lg border border-gray-200 bg-gray-100 text-gray-500 text-sm py-2.5 px-3 cursor-not-allowed">
->>>>>>> 14-creaton-vue-vendeur-gestion-de-l-uploads-des-images
                             </div>
                         </div>
                     </div>
 
                 </div>
-            </form>
 
-            <div class="border-t border-border pt-8 mt-8">
-                <div class="flex items-center justify-between mb-6">
-                    <div>
-                        <h3 class="text-xl font-serif font-bold text-primary">Gestion des médias</h3>
-                        <p class="text-sm text-muted">Ajoutez ou supprimez des photos de votre produit. (Max 5)</p>
+                <!-- Media Section (Integrated) -->
+                <div class="border-t border-border pt-8">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h3 class="text-xl font-serif font-bold text-primary">Photos du produit</h3>
+                            <p class="text-sm text-muted">Vous devez avoir au moins une photo. (Max 5)</p>
+                        </div>
                     </div>
-                     <!-- Reset Gallery (Moved here) -->
-                    <a href="<?= base_url('seller/products/reset-photos/' . $product->id) ?>" 
-                        
-                        class="text-xs text-amber-600 hover:text-amber-800 underline">
-                        Tout supprimer
-                    </a>
-                </div>
 
-            <div class="grid md:grid-cols-2 gap-8">
-                
-                <!-- Upload Zone -->
-                <div class="bg-white rounded-2xl shadow-sm border border-border p-8 h-fit">
-                    <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                        </svg>
-                        Ajouter des photos (Max 5)
-                    </h3>
-
-                    <form action="<?= base_url('seller/products/upload-photos/' . $product->id) ?>" method="POST" enctype="multipart/form-data" class="space-y-4">
-                        <?= csrf_field() ?>
-                        <div class="relative border-2 border-dashed border-border rounded-xl p-8 hover:bg-gray-50 transition-colors text-center group cursor-pointer">
-                            <input type="file" name="photos[]" id="fileInput" multiple accept="image/*" 
-                                   class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
-                                   onchange="document.getElementById('fileLabel').innerText = this.files.length + ' fichier(s) sélectionné(s)'">
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <!-- Upload Zone -->
+                        <div class="bg-white rounded-2xl shadow-sm border border-border p-6 h-fit">
+                            <h4 class="font-bold text-primary mb-4">Ajouter des photos</h4>
+                            <div class="relative border-2 border-dashed border-border rounded-xl p-8 hover:bg-gray-50 transition-colors text-center group cursor-pointer">
+                                <input type="file" name="photos[]" multiple accept="image/*" 
+                                    class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                                    onchange="document.getElementById('fileLabel').innerText = this.files.length + ' fichier(s) sélectionné(s)'">
+                                
+                                <div class="space-y-2 pointer-events-none">
+                                    <div class="mx-auto h-12 w-12 text-muted group-hover:text-accent transition-colors">
+                                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                                    </div>
+                                    <p class="text-sm text-primary font-medium" id="fileLabel">Sélectionner ou glisser</p>
+                                    <p class="text-xs text-muted">PNG, JPG, WEBP</p>
+                                </div>
+                            </div>
                             
-                            <div class="space-y-2 pointer-events-none">
-                                <div class="mx-auto h-12 w-12 text-muted group-hover:text-accent transition-colors">
-                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-                                </div>
-                                <p class="text-sm text-primary font-medium" id="fileLabel">Sélectionner ou glisser</p>
-                                <p class="text-xs text-muted">PNG, JPG, WEBP (Max 2MB)</p>
-                            </div>
+                            <button type="submit" class="mt-4 w-full bg-primary text-white px-6 py-2.5 rounded-lg hover:bg-gray-800 transition-colors font-medium shadow-sm flex items-center justify-center gap-2">
+                                <span>Envoyer</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                                </svg>
+                            </button>
                         </div>
-                        
-                        <button type="submit" class="w-full bg-primary text-white px-6 py-2.5 rounded-lg hover:bg-gray-800 transition-colors font-medium shadow-sm flex items-center justify-center gap-2">
-                            <span>Envoyer</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                            </svg>
-                        </button>
-                    </form>
+
+                        <!-- Gallery Grid -->
+                        <div>
+                            <h3 class="text-lg font-semibold mb-4 mx-1 flex justify-between items-center">
+                                Galerie actuelle
+                                <span class="text-xs font-normal text-muted bg-gray-100 px-2 py-1 rounded"><?= count($photos) ?> / 5</span>
+                            </h3>
+                            
+                            <?php if (empty($photos)): ?>
+                                <div class="bg-gray-50 border border-dashed border-border rounded-xl p-12 text-center h-48 flex flex-col items-center justify-center text-muted">
+                                    <p>Aucune photo.</p>
+                                </div>
+                            <?php else: ?>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <?php foreach ($photos as $index => $photo): ?>
+                                        <div class="group relative bg-white rounded-xl shadow-sm border border-border overflow-hidden aspect-square hover:shadow-md transition-shadow">
+                                            <div class="absolute top-2 left-2 z-10 bg-black/70 backdrop-blur-sm text-white text-[10px] font-bold px-2 py-1 rounded-md">
+                                                #<?= $index + 1 ?>
+                                            </div>
+                                            <img src="<?= base_url('uploads/products/' . $product->id . '/' . $photo->file_name) ?>" 
+                                                alt="Photo" class="w-full h-full object-cover">
+                                            <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center p-4">
+                                                <a href="<?= base_url('seller/products/delete-photo/' . $photo->id) ?>" 
+                                                class="bg-white text-danger hover:bg-red-50 px-3 py-2 rounded-lg text-xs font-bold shadow-sm flex items-center gap-2">
+                                                    Supr.
+                                                </a>
+                                            </div>
+                                        </div>
+                                    <?php endforeach; ?>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Gallery Grid -->
-                <div>
-                    <h3 class="text-lg font-semibold mb-4 mx-1 flex justify-between items-center">
-                        Galerie actuelle
-                        <span class="text-xs font-normal text-muted bg-gray-100 px-2 py-1 rounded"><?= count($photos) ?> / 5</span>
-                    </h3>
-                    
-                    <?php if (empty($photos)): ?>
-                        <div class="bg-gray-50 border border-dashed border-border rounded-xl p-12 text-center h-64 flex flex-col items-center justify-center text-muted">
-                            <p>Aucune photo pour le moment.</p>
-                        </div>
-                    <?php else: ?>
-                        <div class="grid grid-cols-2 gap-4">
-                            <?php foreach ($photos as $index => $photo): ?>
-                                <div class="group relative bg-white rounded-xl shadow-sm border border-border overflow-hidden aspect-square hover:shadow-md transition-shadow">
-                                    
-                                    <!-- Display Order Badge -->
-                                    <div class="absolute top-2 left-2 z-10 bg-black/70 backdrop-blur-sm text-white text-[10px] font-bold px-2 py-1 rounded-md">
-                                        #<?= $index + 1 ?>
-                                    </div>
-
-                                    <!-- Image -->
-                                    <img src="<?= base_url('uploads/products/' . $product->id . '/' . $photo->file_name) ?>" 
-                                         alt="Photo <?= $photo->id ?>" 
-                                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                    
-                                    <!-- Overlay Actions -->
-                                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center p-4">
-                                        <a href="<?= base_url('seller/products/delete-photo/' . $photo->id) ?>" 
-                                           
-                                           class="bg-white text-danger hover:bg-red-50 px-3 py-2 rounded-lg text-xs font-bold shadow-sm transform translate-y-2 group-hover:translate-y-0 transition-all duration-300 flex items-center gap-2">
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                                                <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
-                                            </svg>
-                                            Supr.
-                                        </a>
-                                    </div>
-
-                                </div>
-                            <?php endforeach; ?>
-                        </div>
-                    <?php endif; ?>
-                </div>
-
-            </div>
-
+            </form>
         <?php endif; ?>
-        
     </div>
 
 <?= $this->endSection() ?>

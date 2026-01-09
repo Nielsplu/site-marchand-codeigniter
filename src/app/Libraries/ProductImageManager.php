@@ -15,13 +15,34 @@ class ProductImageManager
         $this->photoModel = model(ProductPhotoModel::class);
     }
 
+    /**
+     * Compte le nombre de photos pour un produit
+     */
+    public function countPhotos(int $productId): int
+    {
+        return $this->photoModel->where('product_id', $productId)->countAllResults();
+    }
+
     //gestion de l'upload des images
     public function processUploads(int $productId, array $files): array
     {
-    
         $uploadedData = [];
         $errors = [];
         $productDir = PATH_PRODUCTS . $productId . '/';
+
+        // Vérification du nombre max de photos (Business Rule)
+        $currentCount = $this->countPhotos($productId);
+        $validFileCount = 0;
+        foreach ($files as $f) {
+            if ($f->isValid() && !$f->hasMoved()) $validFileCount++;
+        }
+
+        if (($currentCount + $validFileCount) > 5) {
+            return [
+                'uploaded' => [],
+                'errors' => ["Limite de 5 photos atteinte. Vous en avez $currentCount et tentez d'en ajouter $validFileCount."]
+            ];
+        }
 
         // Crée le répertoire du produit s'il n'existe pas
         if (!is_dir($productDir)) {

@@ -15,6 +15,7 @@
             <div class="text-right border-r border-border pr-4 mr-4">
                 <span class="block text-xs font-bold text-muted uppercase">Avis Totaux</span>
                 <span class="block text-xl font-bold text-primary">'. ($stats['count'] ?? 0) .'</span>
+                <span class="block text-[10px] text-muted">Dont '. ($stats['published_count'] ?? 0) .' publiés</span>
             </div>
             <div class="text-right">
                 <span class="block text-xs font-bold text-muted uppercase">Note Moyenne</span>
@@ -38,6 +39,36 @@
 <?= $this->section('content') ?>
 
     <div class="max-w-6xl mx-auto space-y-8">
+
+        <!-- Sorting Toolbar -->
+        <div class="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white p-4 rounded-xl shadow-sm border border-border">
+             <div class="flex items-center gap-3">
+                <span class="text-sm font-bold text-muted uppercase">Trier par :</span>
+                <?php 
+                    $currentSort = $currentSort ?? 'date_desc';
+                    $sortOptions = [
+                        'date_desc'   => 'Plus récents',
+                        'date_asc'    => 'Plus anciens',
+                        'rating_desc' => 'Meilleures notes',
+                        'rating_asc'  => 'Moins bonnes notes'
+                    ];
+                ?>
+                <form action="<?= base_url('seller/reviews') ?>" method="GET">
+                    <select name="sort" onchange="this.form.submit()" class="bg-gray-50 border border-border text-primary text-sm rounded-lg focus:ring-accent focus:border-accent block p-2 cursor-pointer outline-none hover:border-accent/50 transition-colors">
+                        <?php foreach($sortOptions as $key => $label): ?>
+                            <option value="<?= $key ?>" <?= $currentSort === $key ? 'selected' : '' ?>>
+                                <?= $label ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </form>
+             </div>
+             
+             <!-- Counter info -->
+             <div class="text-sm text-muted">
+                Affichage de <span class="font-bold text-primary"><?= count($reviews) ?></span> avis
+             </div>
+        </div>
         
         <?php if (empty($reviews)): ?>
             <div class="bg-white rounded-2xl shadow-sm border border-border p-12 text-center">
@@ -57,11 +88,24 @@
                         <!-- Header: User & Rating -->
                         <div class="flex justify-between items-start mb-4">
                             <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 bg-amber-50 rounded-full flex items-center justify-center text-amber-600 font-bold">
+                                <div class="w-10 h-10 bg-amber-50 rounded-full flex items-center justify-center text-amber-600 font-bold border border-amber-100 shadow-sm">
                                     <?= substr($review->firstname, 0, 1) ?>
                                 </div>
                                 <div>
-                                    <h4 class="font-bold text-primary"><?= esc($review->firstname . ' ' . $review->lastname) ?></h4>
+                                    <div class="flex items-center gap-2">
+                                        <h4 class="font-bold text-primary"><?= esc($review->firstname . ' ' . $review->lastname) ?></h4>
+                                        <?php if(isset($review->orders_count)): ?>
+                                            <?php if($review->orders_count > 0): ?>
+                                                <span class="inline-flex items-center justify-center bg-blue-50 text-blue-700 text-[10px] font-bold px-1.5 py-0.5 rounded border border-blue-100" title="Ce client a passé <?= $review->orders_count ?> commande(s) chez vous">
+                                                    <?= $review->orders_count ?> CMD
+                                                </span>
+                                            <?php else: ?>
+                                                <span class="inline-flex items-center justify-center bg-gray-100 text-gray-500 text-[10px] font-bold px-1.5 py-0.5 rounded border border-gray-200" title="Aucune commande validée trouvée pour ce client">
+                                                    Non vérifié
+                                                </span>
+                                            <?php endif; ?>
+                                        <?php endif; ?>
+                                    </div>
                                     <div class="flex text-amber-500 text-xs gap-0.5 mt-0.5">
                                         <?php for($i=1; $i<=5; $i++): ?>
                                             <svg class="w-4 h-4 <?= $i <= $review->rating ? 'fill-current' : 'text-gray-200 fill-current' ?>" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.038 3.181a1.002 1.002 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1.001 1.001 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1.001 1.001 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1.001 1.001 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1.002 1.002 0 00.951-.69l1.037-3.181z"/></svg>

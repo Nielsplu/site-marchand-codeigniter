@@ -2,7 +2,7 @@
 
 namespace App\Controllers\Client;
 
-use App\Controllers\BaseController;
+use App\Entities\Customer; // Import nécessaire pour new Customer()
 
 class Profile extends ClientBaseController
 {
@@ -21,7 +21,7 @@ class Profile extends ClientBaseController
     {
         $userId   = $this->getUserId();
         
-        // Fetch User and Customer separately for saving
+        // Chargement magique de userModel et customerModel
         $user     = $this->userModel->find($userId);
         $customer = $this->customerModel->find($userId);
 
@@ -29,27 +29,35 @@ class Profile extends ClientBaseController
             return redirect()->back()->with('error', 'Utilisateur introuvable.');
         }
 
-        // --- Update User (Main Info) ---
-        // On ne recupere que les champs autorisés à la modification
+        // --- Mise à jour User (Table users) ---
         $userInput = $this->request->getPost(['firstname', 'lastname']);
         $user->fill($userInput);
 
-        // --- Update Customer (Extra Info) ---
-        // If customer record doesn't exist yet, create an empty entity
+        // --- Mise à jour Customer (Table customers) ---
         if (!$customer) {
-            $customer = new \App\Entities\Customer();
+            $customer = new Customer();
             $customer->user_id = $userId;
         }
 
         $customerInput = $this->request->getPost(['phone', 'birth_date']);
+
+        // Nettoyage des données vides
+        $customerInput['phone'] = empty($customerInput['phone']) ? null : $customerInput['phone'];
+        $customerInput['birth_date'] = empty($customerInput['birth_date']) ? null : $customerInput['birth_date'];
+
+        // Évite de marquer comme "changé" si la date est identique (gestion format objet vs string)
+        if ($customer->birth_date && $customerInput['birth_date'] === $customer->birth_date->format('Y-m-d')) {
+             unset($customerInput['birth_date']);
+        }
+
         $customer->fill($customerInput);
 
-        // Check for changes in either entity
+        // Vérification des changements
         if (! $user->hasChanged() && ! $customer->hasChanged()) {
              return redirect()->back()->with('message', 'Aucune modification détectée.');
         }
 
-        // Wrap in transaction? For simplicity, we save sequentially.
+        // Sauvegarde séquentielle
         $successUser = true;
         if ($user->hasChanged()) {
             $successUser = $this->userModel->save($user);

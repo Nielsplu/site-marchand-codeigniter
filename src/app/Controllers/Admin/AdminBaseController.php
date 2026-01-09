@@ -25,6 +25,7 @@ class AdminBaseController extends BaseController
 
     protected $adminData = [];
 
+    //Inistialisation des modèles
     public function initController(RequestInterface $request, ResponseInterface $response, LoggerInterface $logger)
     {
         parent::initController($request, $response, $logger);

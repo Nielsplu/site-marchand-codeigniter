@@ -26,17 +26,22 @@ class OrderItemModel extends Model
 
     // CORRECTION PAGINATION : Etape 1
     // Recupere les ID de commande uniques pagines.
-    public function getSellerOrders(int $sellerId, int $perPage = 5)
+    public function getSellerOrders(int $sellerId, int $perPage = 5, ?string $status = null)
     {
         // Selectionne les ID uniques et les infos de base pour la pagination
-        return $this->select('orders.id')
+        $builder = $this->select('orders.id')
                     ->join('products', 'products.id = order_items.product_id')
                     ->join('orders', 'orders.id = order_items.order_id')
                     ->where('products.seller_id', $sellerId)
                     ->where('orders.status !=', 'CANCELLED')
                     ->distinct()
-                    ->orderBy('orders.id', 'DESC') // Utilise ID comme proxy pour la date si la date est la meme
-                    ->paginate($perPage);
+                    ->orderBy('orders.id', 'DESC'); // Utilise ID comme proxy pour la date si la date est la meme
+        
+        if ($status && $status !== 'ALL') {
+             $builder->where('orders.status', $status);
+        }
+
+        return $builder->paginate($perPage);
     }
 
     // CORRECTION PAGINATION : Etape 2
@@ -149,12 +154,12 @@ class OrderItemModel extends Model
 
 
     // For order detail page
-    public function getOrderItems(int $orderId)
+    public function getPaginatedOrderItems(int $orderId, int $perPage = 10)
     {
         return $this->select('order_items.*, products.title, products.alias, product_photos.file_name as image')
                     ->join('products', 'products.id = order_items.product_id')
                     ->join('product_photos', 'product_photos.product_id = products.id AND product_photos.display_order = 1', 'left')
                     ->where('order_id', $orderId)
-                    ->findAll();
+                    ->paginate($perPage);
     }
 }

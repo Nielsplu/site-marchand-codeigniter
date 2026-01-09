@@ -39,42 +39,52 @@
                 </div>
             <?php endif; ?>
 
-            <div class="bg-white rounded-2xl shadow-sm border border-border p-8">
-                <h3 class="font-bold text-lg text-primary mb-6 border-b border-border pb-2">Informations du compte</h3>
+            <div class="bg-white rounded-2xl shadow-lg shadow-gray-200/50 border border-gray-100 p-8 ring-1 ring-gray-100">
+                <h3 class="font-serif font-bold text-2xl text-primary mb-8 border-b-2 border-gray-100 pb-4">Informations du compte</h3>
                 
                 <form action="<?= site_url('client/profile/update') ?>" method="post" class="space-y-6">
                     <?= csrf_field() ?>
                     
                     <div class="grid md:grid-cols-2 gap-6">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Prénom</label>
-                            <input type="text" name="firstname" value="<?= esc($user->firstname) ?>" class="w-full rounded-lg border-border focus:ring-accent focus:border-accent" required>
+                        <div class="space-y-2">
+                            <label class="block text-sm font-bold text-gray-700">Prénom</label>
+                            <input type="text" name="firstname" value="<?= esc($user->firstname) ?>" class="w-full rounded-xl border-gray-200 bg-gray-50/50 focus:bg-white focus:border-accent focus:ring-accent transition-all duration-300 p-3 shadow-sm" required>
                         </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Nom</label>
-                            <input type="text" name="lastname" value="<?= esc($user->lastname) ?>" class="w-full rounded-lg border-border focus:ring-accent focus:border-accent" required>
+                        <div class="space-y-2">
+                            <label class="block text-sm font-bold text-gray-700">Nom</label>
+                            <input type="text" name="lastname" value="<?= esc($user->lastname) ?>" class="w-full rounded-xl border-gray-200 bg-gray-50/50 focus:bg-white focus:border-accent focus:ring-accent transition-all duration-300 p-3 shadow-sm" required>
                         </div>
                     </div>
                     
                     <div class="grid md:grid-cols-2 gap-6">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Numéro de téléphone</label>
-                            <input type="tel" name="phone" value="<?= esc($user->phone ?? '') ?>" class="w-full rounded-lg border-border focus:ring-accent focus:border-accent" placeholder="06 12 34 56 78">
+                        <div class="space-y-2">
+                            <label class="block text-sm font-bold text-gray-700">Numéro de téléphone</label>
+                            <input type="tel" name="phone" value="<?= esc($user->phone ?? '') ?>" class="w-full rounded-xl border-gray-200 bg-gray-50/50 focus:bg-white focus:border-accent focus:ring-accent transition-all duration-300 p-3 shadow-sm" placeholder="06 12 34 56 78">
                         </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Date d'anniversaire</label>
-                            <input type="date" name="birth_date" value="<?= esc($user->birth_date ?? '') ?>" class="w-full rounded-lg border-border focus:ring-accent focus:border-accent">
+                        <div class="space-y-2">
+                            <label class="block text-sm font-bold text-gray-700">Date d'anniversaire</label>
+                            <input type="date" name="birth_date" value="<?= esc($user->birth_date ? $user->birth_date->format('Y-m-d') : '') ?>" class="w-full rounded-xl border-gray-200 bg-gray-50/50 focus:bg-white focus:border-accent focus:ring-accent transition-all duration-300 p-3 shadow-sm">
                         </div>
                     </div>
 
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                        <input type="email" name="email" value="<?= esc($user->email) ?>" class="w-full rounded-lg border-border focus:ring-accent focus:border-accent bg-gray-50" readonly title="Contactez le support pour changer l'email">
-                         <p class="text-xs text-muted mt-1">L'email ne peut pas être modifié directement.</p>
+                    <div class="space-y-2">
+                        <label class="block text-sm font-bold text-gray-700">Email</label>
+                        <div class="relative">
+                            <input type="email" name="email" value="<?= esc($user->email) ?>" class="w-full rounded-xl border-gray-200 bg-gray-100 text-gray-500 cursor-not-allowed p-3 shadow-sm" readonly title="Contactez le support pour changer l'email">
+                            <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                <svg class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                </svg>
+                            </div>
+                        </div>
+                         <p class="text-xs text-muted flex items-center gap-1">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            L'email ne peut pas être modifié directement.
+                        </p>
                     </div>
 
-                    <div class="pt-4 flex justify-end">
-                        <button type="submit" class="px-6 py-2.5 bg-primary text-white font-bold rounded-xl hover:bg-gray-800 transition shadow-sm">
+                    <div class="pt-6 border-t border-gray-100 flex justify-end">
+                        <button type="submit" class="px-8 py-3 bg-primary text-white font-bold rounded-xl hover:bg-gray-800 transition shadow-lg shadow-gray-200 transform hover:-translate-y-0.5">
                             Enregistrer les modifications
                         </button>
                     </div>
@@ -82,9 +92,9 @@
             </div>
 
             <!-- Addresses Section -->
-            <div class="bg-white rounded-2xl shadow-sm border border-border p-8">
-                <div class="flex justify-between items-center mb-6 border-b border-border pb-2">
-                    <h3 class="font-bold text-lg text-primary">Mes Adresses</h3>
+            <div class="bg-white rounded-2xl shadow-lg shadow-gray-200/50 border border-gray-100 p-8 ring-1 ring-gray-100">
+                <div class="flex justify-between items-center mb-8 border-b-2 border-gray-100 pb-4">
+                    <h3 class="font-serif font-bold text-2xl text-primary">Mes Adresses</h3>
                     <a href="<?= site_url('client/addresses/new') ?>" class="text-xs font-bold uppercase text-accent hover:text-accent-hover tracking-wide border border-accent/20 px-3 py-1.5 rounded-lg hover:bg-accent/5 transition">
                         + Nouvelle adresse
                     </a>

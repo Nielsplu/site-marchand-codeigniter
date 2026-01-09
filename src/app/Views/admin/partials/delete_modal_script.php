@@ -1,10 +1,14 @@
 <script>
     function openDeleteModal(url) {
         document.getElementById('deleteForm').action = url;
-        document.getElementById('deleteModal').classList.remove('hidden');
+        var modal = document.getElementById('deleteModal');
+        modal.classList.remove('hidden');
+        modal.style.display = 'block';
     }
 
     function closeDeleteModal() {
-        document.getElementById('deleteModal').classList.add('hidden');
+        var modal = document.getElementById('deleteModal');
+        modal.classList.add('hidden');
+        modal.style.display = 'none';
     }
 </script>

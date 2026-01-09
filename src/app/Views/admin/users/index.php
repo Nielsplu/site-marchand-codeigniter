@@ -42,7 +42,11 @@
                         </span>
                         <span class="flex items-center gap-1 text-xs">Inscrit le <?= date('d/m/Y', strtotime($seller->created_at)) ?></span>
                     </div>
-                    <p class="text-sm text-gray-500 mt-3 italic border-l-2 border-gray-200 pl-3">"Candidature en attente de validation manuelle."</p>
+                    
+                    <div class="mt-3 text-sm text-gray-600 border-l-2 border-orange-200 pl-3 py-1">
+                        <span class="block text-xs font-bold text-orange-800 uppercase mb-1">Description de la boutique :</span>
+                        <?= !empty($seller->shop_description) ? nl2br(esc($seller->shop_description)) : '<span class="italic text-gray-400">Aucune description fournie.</span>' ?>
+                    </div>
                 </div>
 
                 <div class="flex flex-col sm:flex-row items-center gap-2 w-full xl:w-auto mt-2 xl:mt-0">
@@ -91,9 +95,26 @@
                         <td class="px-8 py-5 font-bold text-primary"><?= esc($user->lastname) ?> <?= esc($user->firstname) ?></td>
                         <td class="px-8 py-5 text-muted"><?= esc($user->email) ?></td>
                         <td class="px-8 py-5">
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide <?= $user->role === 'SELLER' ? 'bg-purple-50 text-purple-700 border border-purple-100' : 'bg-gray-100 text-gray-600 border border-gray-200' ?>">
-                                <?= $user->role === 'SELLER' ? 'Vendeur' : 'Client' ?>
-                            </span>
+                            <?php if($user->role === 'SELLER'): ?>
+                                <div class="flex items-center gap-2">
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide bg-purple-50 text-purple-700 border border-purple-100">
+                                        Vendeur
+                                    </span>
+                                    <?php if(isset($user->seller_status)): ?>
+                                        <?php if($user->seller_status === 'VALIDATED'): ?>
+                                            <span class="h-2.5 w-2.5 rounded-full bg-green-500" title="Actif"></span>
+                                        <?php elseif($user->seller_status === 'PENDING_VALIDATION'): ?>
+                                            <span class="h-2.5 w-2.5 rounded-full bg-orange-500" title="En attente"></span>
+                                        <?php elseif($user->seller_status === 'REFUSED'): ?>
+                                            <span class="h-2.5 w-2.5 rounded-full bg-red-500" title="Refusé"></span>
+                                        <?php endif; ?>
+                                    <?php endif; ?>
+                                </div>
+                            <?php else: ?>
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide bg-gray-100 text-gray-600 border border-gray-200">
+                                    Client
+                                </span>
+                            <?php endif; ?>
                         </td>
                         <td class="px-8 py-5 text-muted font-mono text-xs"><?= substr($user->created_at, 0, 10) ?></td>
                         <td class="px-8 py-5 text-center">

@@ -1,13 +1,8 @@
 <?php
 
 use App\Models\AdministratorModel;
-<<<<<<< HEAD
-use App\Models\CustomerModel;
-use App\Models\SellerModel;
-=======
 use App\Models\SellerModel;
 use App\Models\CustomerModel;
->>>>>>> 14-creaton-vue-vendeur-gestion-de-l-uploads-des-images
 use App\Enums\UserRole;
 
 function user_role(): ?UserRole
@@ -34,11 +29,7 @@ function user_data(): ?object
 
     $model = match($role) {
         UserRole::ADMIN   => new AdministratorModel(),
-<<<<<<< HEAD
-        UserRole::SELLER => new SellerModel(),
-=======
         UserRole::SELLER  => new SellerModel(),
->>>>>>> 14-creaton-vue-vendeur-gestion-de-l-uploads-des-images
         UserRole::CLIENT  => new CustomerModel(),
     };
 

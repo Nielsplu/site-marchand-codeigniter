@@ -4,10 +4,12 @@ namespace App\Controllers\Client;
 
 class Orders extends ClientBaseController
 {
+    // Liste des commandes
     public function index()
     {
         $userId = $this->getUserId();
 
+        // Utilisation magique de orderModel
         $orders = $this->orderModel->getPaginatedOrdersForClient($userId, 10);
 
         $data = array_merge($this->clientData, [
@@ -18,6 +20,7 @@ class Orders extends ClientBaseController
         return view('client/orders/index', $data);
     }
 
+    // Détail d'une commande
     public function show($id = null)
     {
         $userId = $this->getUserId();
@@ -27,11 +30,13 @@ class Orders extends ClientBaseController
             return redirect()->to('client/orders')->with('error', 'Commande introuvable.');
         }
 
-        $items = $this->orderItemModel->getOrderItems($id);
+        // Utilisation magique de orderItemModel
+        $items = $this->orderItemModel->getPaginatedOrderItems($id, 10);
 
         $data = array_merge($this->clientData, [
             'order' => $order,
-            'items' => $items
+            'items' => $items,
+            'pager' => $this->orderItemModel->pager
         ]);
         
         return view('client/orders/show', $data);

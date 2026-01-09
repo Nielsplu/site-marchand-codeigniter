@@ -78,7 +78,9 @@ class UserModel extends Model
     // Get all users paginated
     public function getAllUsersPaginated(int $perPage = 10, ?string $role = null)
     {
-        $builder = $this->orderBy('created_at', 'DESC');
+        $builder = $this->select('users.*, sellers.status as seller_status')
+                        ->join('sellers', 'sellers.user_id = users.id', 'left')
+                        ->orderBy('created_at', 'DESC');
 
         if ($role && in_array($role, ['SELLER', 'CUSTOMER'])) {
             $builder->where('role', $role);
@@ -96,7 +98,9 @@ class UserModel extends Model
     // Get latest registered users
     public function getLatestRegistered(int $limit = 5)
     {
-        return $this->orderBy('created_at', 'DESC')
+        return $this->select('users.*, sellers.status as seller_status')
+                    ->join('sellers', 'sellers.user_id = users.id', 'left')
+                    ->orderBy('users.created_at', 'DESC')
                     ->findAll($limit);
     }
 }

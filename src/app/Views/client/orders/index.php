@@ -20,6 +20,20 @@
 
 <div class="space-y-8">
 
+    <?php if(session()->has('message')): ?>
+        <div class="bg-green-50 border border-green-200 text-green-700 p-4 rounded-xl flex items-center gap-3">
+             <span class="text-xl">✅</span>
+             <div><?= session('message') ?></div>
+        </div>
+    <?php endif; ?>
+
+    <?php if(session()->has('error')): ?>
+        <div class="bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl flex items-center gap-3">
+             <span class="text-xl">⚠️</span>
+             <div><?= session('error') ?></div>
+        </div>
+    <?php endif; ?>
+
     <div class="bg-white rounded-2xl shadow-sm border border-border overflow-hidden">
         <?php if (empty($orders)): ?>
             <div class="p-16 text-center">

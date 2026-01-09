@@ -20,6 +20,13 @@
 
 <div class="space-y-8">
 
+    <?php if(session()->has('message')): ?>
+        <div class="bg-green-50 border border-green-200 text-green-700 p-4 rounded-xl flex items-center gap-3">
+             <span class="text-xl">✅</span>
+             <div><?= session('message') ?></div>
+        </div>
+    <?php endif; ?>
+
     <?php if (empty($reviews)): ?>
         <div class="bg-white rounded-2xl shadow-sm border border-border p-16 text-center">
             <div class="w-16 h-16 bg-yellow-50 rounded-full flex items-center justify-center text-3xl mx-auto mb-4">⭐</div>
@@ -40,7 +47,14 @@
                             <?php endfor; ?>
                         </div>
                         <span class="text-[10px] font-bold uppercase tracking-wider text-muted bg-gray-50 px-2 py-1 rounded border border-border">
-                            <?= date('d/m/Y', strtotime($review->created_at)) ?>
+                            <?php 
+                                $date = $review->published_at ?? $review->created_at;
+                                if (!empty($date) && date('Y', strtotime((string)$date)) != '1970' && substr((string)$date, 0, 4) != '-000') {
+                                     echo date('d/m/Y', strtotime((string)$date));
+                                } else {
+                                     echo 'Récemment';
+                                }
+                            ?>
                         </span>
                     </div>
 
@@ -65,16 +79,20 @@
 
                     <div class="mt-6 pt-4 border-t border-border flex justify-between items-center">
                         <?php 
-                            $status = $review->moderation_status ?? '';
+                            $status = $review->moderation_status ?? 'PENDING';
                             $statusInfo = match($status) {
-                                'PUBLISHED' => ['class' => 'text-green-600 bg-green-50 border-green-100', 'label' => 'Publié'],
+                                default => ['class' => 'text-green-600 bg-green-50 border-green-100', 'label' => 'Publié'],
                                 'REFUSED'   => ['class' => 'text-red-600 bg-red-50 border-red-100', 'label' => 'Refusé'],
-                                default     => ['class' => 'text-orange-600 bg-orange-50 border-orange-100', 'label' => 'En attente']
                             };
                         ?>
-                        <span class="inline-flex items-center px-2 py-1 rounded text-xs font-bold border <?= $statusInfo['class'] ?>">
-                            <?= $statusInfo['label'] ?>
-                        </span>
+                        <div class="flex items-center gap-2">
+                            <span class="inline-flex items-center px-2 py-1 rounded text-xs font-bold border <?= $statusInfo['class'] ?>">
+                                <?= $statusInfo['label'] ?>
+                            </span>
+                            <?php if (empty($review->product_deleted_at)): ?>
+                                <a href="<?= site_url('client/reviews/create/' . $review->product_id) ?>" class="text-xs text-muted hover:text-accent font-bold underline decoration-dotted">Modifier</a>
+                            <?php endif; ?>
+                        </div>
                     </div>
                 </div>
             <?php endforeach; ?>

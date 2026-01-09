@@ -11,15 +11,17 @@ class Reviews extends SellerBaseController
     public function index()
     {
         $userId = $this->getSellerId();
+        $sort = $this->request->getGet('sort') ?? 'date_desc';
 
         $stats = $this->reviewModel->getSellerGlobalStats($userId);
 
-        $reviews = $this->reviewModel->getSellerReviews($userId, 10);
+        $reviews = $this->reviewModel->getSellerReviews($userId, 10, $sort);
 
         return view('seller/reviews/index', [
-            'reviews' => $reviews,
-            'pager'   => $this->reviewModel->pager,
-            'stats'   => $stats
+            'reviews'     => $reviews,
+            'pager'       => $this->reviewModel->pager,
+            'stats'       => $stats,
+            'currentSort' => $sort
         ]);
     }
 }

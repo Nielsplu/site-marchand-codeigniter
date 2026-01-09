@@ -16,7 +16,7 @@ class CustomerModel extends Model
     protected $allowedFields    = ['user_id', 'phone', 'birth_date'];
 
     protected $validationRules = [
-        'user_id'    => 'required|integer|is_unique[customers.user_id]',
+        'user_id'    => 'required|integer',
         'phone'      => 'permit_empty|min_length[10]|max_length[20]',
         'birth_date' => 'permit_empty|valid_date',
     ];

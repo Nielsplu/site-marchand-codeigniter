@@ -119,9 +119,9 @@
                         <?php foreach($latestOrders as $cmd): ?>
                         <tr class="hover:bg-cream transition-colors group">
                             <td class="px-8 py-4">
-                                <div class="font-mono text-sm font-bold text-primary group-hover:text-accent transition-colors">
+                                <a href="<?= site_url('admin/orders/' . $cmd->id) ?>" class="font-mono text-sm font-bold text-primary group-hover:text-accent transition-colors hover:underline">
                                     <?= esc($cmd->reference) ?>
-                                </div>
+                                </a>
                             </td>
                             <td class="px-8 py-4">
                                 <div class="flex items-center gap-3">
@@ -175,9 +175,20 @@
                             </td>
                             <td class="px-8 py-4">
                                 <?php if($user->role === 'SELLER'): ?>
-                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-purple-50 text-purple-700 border border-purple-100">
-                                        Vendeur
-                                    </span>
+                                    <div class="flex items-center gap-2">
+                                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-purple-50 text-purple-700 border border-purple-100">
+                                            Vendeur
+                                        </span>
+                                        <?php if(isset($user->seller_status)): ?>
+                                            <?php if($user->seller_status === 'VALIDATED'): ?>
+                                                <span class="h-2.5 w-2.5 rounded-full bg-green-500" title="Actif"></span>
+                                            <?php elseif($user->seller_status === 'PENDING_VALIDATION'): ?>
+                                                <span class="h-2.5 w-2.5 rounded-full bg-orange-500" title="En attente"></span>
+                                            <?php elseif($user->seller_status === 'REFUSED'): ?>
+                                                <span class="h-2.5 w-2.5 rounded-full bg-red-500" title="Refusé"></span>
+                                            <?php endif; ?>
+                                        <?php endif; ?>
+                                    </div>
                                 <?php else: ?>
                                     <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-gray-50 text-gray-600 border border-gray-200">
                                         Client

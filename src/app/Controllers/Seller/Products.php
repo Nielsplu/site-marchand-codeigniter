@@ -37,15 +37,15 @@ class Products extends SellerBaseController
         return $product;
     }
 
+
     //page qui liste les produits
     public function index()
     {
         $userId = $this->getSellerId();
-<<<<<<< HEAD
-        $seller = $this->sellerModel->find($userId);
-=======
->>>>>>> 14-creaton-vue-vendeur-gestion-de-l-uploads-des-images
         
+        $seller = $this->sellerModel->find($userId);
+        $isSellerValidated = $seller && $seller->isActive();
+
         $myProducts = $this->productModel->getSellerProducts($userId, 12);
         $pager = $this->productModel->pager;
 
@@ -58,14 +58,11 @@ class Products extends SellerBaseController
         }
 
         return view('seller/products/index', [
-            'myProducts'      => $myProducts,
-            'currentSellerId' => $userId,
-<<<<<<< HEAD
-            'isSellerValidated' => $seller && $seller->isActive(),
-=======
->>>>>>> 14-creaton-vue-vendeur-gestion-de-l-uploads-des-images
-            'pager'           => $pager,
-            'stats'           => [
+            'myProducts'        => $myProducts,
+            'currentSellerId'   => $userId,
+            'pager'             => $pager,
+            'isSellerValidated' => $isSellerValidated,
+            'stats'             => [
                 'total'    => $totalProducts,
                 'lowStock' => $lowStockCount
             ]
@@ -86,14 +83,6 @@ class Products extends SellerBaseController
     // Affiche le formulaire de création
     public function new()
     {
-<<<<<<< HEAD
-        $seller = $this->sellerModel->find($this->getSellerId());
-        if (!$seller || !$seller->isActive()) {
-            return redirect()->back()->with('error', 'Vous ne pouvez pas ajouter de produit tant que votre compte n\'est pas validé.');
-        }
-
-=======
->>>>>>> 14-creaton-vue-vendeur-gestion-de-l-uploads-des-images
         $categories = $this->categoryModel->orderBy('name', 'ASC')->findAll();
         return view('seller/products/create', ['categories' => $categories]);
     }
@@ -101,14 +90,6 @@ class Products extends SellerBaseController
     // Traite le formulaire de création soumis
     public function create()
     {
-<<<<<<< HEAD
-        $seller = $this->sellerModel->find($this->getSellerId());
-        if (!$seller || !$seller->isActive()) {
-            return redirect()->back()->with('error', 'Vous ne pouvez pas ajouter de produit tant que votre compte n\'est pas validé.');
-        }
-
-=======
->>>>>>> 14-creaton-vue-vendeur-gestion-de-l-uploads-des-images
         $input = $this->request->getPost();
         $input['seller_id'] = $this->getSellerId();
         $input['product_status'] = defined('STATUS_PENDING') ? STATUS_PENDING : 1;
@@ -144,7 +125,8 @@ class Products extends SellerBaseController
         ]);
     }
 
-    // Traite la mise à jour des infos texte du produit
+
+    // Traite la mise à jour des infos texte + photos
     public function update(int $productId)
     {
         $product = $this->verifyProductOwnership($productId);
@@ -152,21 +134,83 @@ class Products extends SellerBaseController
             return redirect()->back()->with('error', 'Action non autorisée.');
         }
 
-        // Remplissage de l'entité
-        $product->fill($this->request->getPost());
+        // --- GESTION DES PHOTOS VIA FAÇADE ---
+        // La Façade simplifie toute la logique complexe de gestion des fichiers
+        // (validation, comptage, upload, redimensionnement, DB)
+        
+        $this->imageManager->cleanupMissingFiles($productId);
+        $currentPhotoCount = $this->imageManager->countPhotos($productId);
+        
+        $files = $this->request->getFileMultiple('photos');
+        
+        // Pré-calcul pour la règle "Max 10 images" (aligné avec la Façade)
+        $validFiles = [];
+        if ($files) {
+            foreach($files as $f) {
+                if ($f->isValid() && !$f->hasMoved()) {
+                    $validFiles[] = $f;
+                }
+            }
+        }
+        $newPhotoCount = count($validFiles);
 
-        if (!$product->hasChanged()) {
-             return redirect()->to("seller/products/$productId/edit")->with('message', 'Aucune modification détectée. (Controller check)');
+        // Règle 1 : Au moins une image (si on a tout supprimé et qu'on n'en rajoute pas)
+        if ($currentPhotoCount === 0 && $newPhotoCount === 0) {
+            return redirect()->back()->withInput()->with('error', 'Le produit doit obligatoirement avoir au moins une photo.');
         }
 
-        if ($this->productModel->save($product)) {
-            $msg = 'Informations mises à jour.';
-            if ($product->product_status === STATUS_PENDING && $product->hasChanged('product_status')) {
-                $msg .= ' Le produit est repassé en attente de validation suite aux modifications.';
-            }
-            return redirect()->to("seller/products/$productId/edit")->with('message', $msg);
-        } 
+        // Traitement upload via la Façade
+        $photoResult = ['uploaded' => [], 'errors' => []];
+        if ($newPhotoCount > 0) {
+            $photoResult = $this->imageManager->processUploads($productId, $files);
+        }
         
+        $filesUploaded = !empty($photoResult['uploaded']);
+        
+        // --- GESTION TEXTE ---
+        $product->fill($this->request->getPost());
+        $textChanged = $product->hasChanged();
+
+        if (!$textChanged && !$filesUploaded) {
+             if (!empty($photoResult['errors'])) {
+                 return redirect()->to("seller/products/$productId/edit")->with('error', implode('<br>', $photoResult['errors']));
+             }
+             return redirect()->to("seller/products/$productId/edit")->with('message', 'Aucune modification nécessaire.');
+        }
+
+        // Si ajout de photos sur produit validé -> repasse en pending (sauf si admin a désactivé ça, mais ici c'est la règle par défaut)
+        // L'utilisateur a demandé que la SUPPRESSION ne remette pas en attente. L'AJOUT devrait probablement le faire (car nouvelle image potentiellement inappropriée).
+        if ($filesUploaded && in_array($product->product_status, [STATUS_APPROVED, STATUS_REFUSED])) {
+            $product->product_status = STATUS_PENDING;
+            $product->refusal_reason = null;
+        }
+
+        try {
+            if ($this->productModel->save($product)) {
+                $msgs = [];
+                if ($textChanged) $msgs[] = 'Informations mises à jour.';
+                if ($filesUploaded) $msgs[] = count($photoResult['uploaded']) . ' photo(s) ajoutée(s).';
+                
+                // Si erreurs uploads partiels
+                if (!empty($photoResult['errors'])) {
+                     session()->setFlashdata('error', implode('<br>', $photoResult['errors']));
+                }
+
+                $msgStr = implode(' ', $msgs);
+                if ($product->product_status === STATUS_PENDING && ($textChanged || $filesUploaded)) {
+                    $msgStr .= ' En attente de validation.';
+                }
+                
+                return redirect()->to("seller/products/$productId/edit")->with('message', $msgStr);
+            }
+        } catch (\CodeIgniter\Database\Exceptions\DataException $e) {
+            // Gère le cas où seul l'upload a eu lieu (save() lance exception si pas de chgt entité)
+            if ($filesUploaded) {
+                 return redirect()->to("seller/products/$productId/edit")->with('message', count($photoResult['uploaded']) . ' photo(s) ajoutée(s).');
+            }
+            return redirect()->to("seller/products/$productId/edit")->with('message', 'Aucune modification nécessaire.');
+        }
+
         return redirect()->back()
                          ->withInput()
                          ->with('error', implode('<br>', $this->productModel->errors()));
@@ -197,65 +241,8 @@ class Products extends SellerBaseController
         return redirect()->to('seller/products')->with('error', 'Erreur : ' . $errorMsg);
     }
 
-    // Gere l'upload des photos
-    public function uploadPhotos(int $productId)
-    {
-        $product = $this->verifyProductOwnership($productId);
-        if (!$product) {
-            return $this->responseOrFail('Produit introuvable ou accès refusé.', 403);
-        }
 
-        $this->imageManager->cleanupMissingFiles($productId);
 
-        $maxPhotos = 5;
-        $currentCount = $this->photoModel->where('product_id', $productId)->countAllResults();
-        $files = $this->request->getFileMultiple('photos');
-        
-        if ($files && ($currentCount + count($files)) > $maxPhotos) {
-            return $this->responseOrFail("Limite atteinte : $maxPhotos photos max.", 400);
-        }
-
-        $result = $this->imageManager->processUploads($productId, $files);
-        
-        $uploadedData = $result['uploaded'];
-        $errors       = $result['errors'];
-
-        //Mise à jour du statut du produit si nécessaire
-        if (!empty($uploadedData)) {
-            if (in_array($product->product_status, [STATUS_APPROVED, STATUS_REFUSED])) {
-                $product->product_status = STATUS_PENDING;
-                $product->refusal_reason = null;
-                $this->productModel->save($product);
-            }
-        }
-
-        // Réponses AJAX ou redirection classique
-        if ($this->request->isAJAX()) {
-            if (!empty($errors) && empty($uploadedData)) {
-                 return $this->response->setJSON(['errors' => $errors])->setStatusCode(400);
-            }
-
-            // Upload partiel
-            if (!empty($errors)) {
-                 return $this->response->setJSON([
-                    'message' => 'Upload partiel',
-                    'uploaded' => $uploadedData,
-                    'errors' => $errors
-                ])->setStatusCode(207);
-            }
-
-            return $this->response->setJSON([
-                'message'  => 'Photos uploadées avec succès',
-                'uploaded' => $uploadedData
-            ]);
-        }
-        
-        if (!empty($errors)) {
-            return redirect()->back()->with('error', implode('<br>', $errors));
-        }
-        return redirect()->to("seller/products/$productId/edit")->with('message', count($uploadedData) . " photos ajoutées.");
-    }
-    
     // supprime une photo
     public function deletePhoto(int $photoId)
     {
@@ -270,14 +257,19 @@ class Products extends SellerBaseController
              return $this->responseOrFail('Accès interdit : ce n\'est pas votre produit.', 403);
         }
 
+        // VERIFICATION : Empêcher la suppression de la dernière photo
+        $count = $this->photoModel->where('product_id', $product->id)->countAllResults();
+        if ($count <= 1) {
+            if ($this->request->isAJAX()) {
+                return $this->responseOrFail('Impossible de supprimer la dernière photo. Un produit doit avoir au moins une image.', 400);
+            }
+            return redirect()->back()->with('error', 'Impossible de supprimer la dernière photo. Un produit doit avoir au moins une image.');
+        }
+
         $this->imageManager->deletePhoto($photo);
         
-        // Reset status si on supprime une photo visible sur un produit validé/refusé
-        if (in_array($product->product_status, [STATUS_APPROVED, STATUS_REFUSED])) {
-            $product->product_status = STATUS_PENDING;
-            $product->refusal_reason = null;
-            $this->productModel->save($product);
-        }
+        // Note: Suppression de la logique de reset de statut (demande utilisateur).
+        // Le produit reste validé même si on supprime une photo (sauf s'il n'en a plus, mais bloqué ci-dessus).
 
         if ($this->request->isAJAX()) {
             return $this->response->setJSON(['success' => true, 'id' => $photoId]);
@@ -289,26 +281,8 @@ class Products extends SellerBaseController
     // reset toutes les photos
     public function resetPhotos($productId)
     {
-        $product = $this->verifyProductOwnership($productId);
-        if (!$product) {
-            return redirect()->back()->with('error', "Action non autorisée.");
-        }
-
-        // Délégation au Manager
-        $this->imageManager->deleteAll($productId);
-        
-        // Reset statut car le produit n'a plus d'images
-        if (in_array($product->product_status, [STATUS_APPROVED, STATUS_REFUSED])) {
-            $product->product_status = STATUS_PENDING;
-            $product->refusal_reason = null;
-            $this->productModel->save($product);
-        }
-
-        if ($this->request->isAJAX()) {
-             return $this->response->setJSON(['status' => 'cleared']);
-        }
-        
-        return redirect()->to("seller/products/$productId/edit")->with('message', 'Galerie réinitialisée.');
+        // Action désactivée car on doit garder une photo
+        return redirect()->back()->with('error', "Action impossible : le produit doit conserver au moins une photo.");
     }
 
 }

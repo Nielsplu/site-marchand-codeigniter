@@ -99,11 +99,22 @@ class DataSeeder extends Seeder
         foreach ($clientIds as $cid) {
             $nbOrders = rand(1, 4);
             for ($c = 0; $c < $nbOrders; $c++) {
-                $pId = $productIds[array_rand($productIds)];
-                $qty = rand(1, 2);
-                $price = rand(150, 600);
+                $nbItems = rand(1, 4); 
+                $items = [];
+                
+                // Ensure unique products in the order
+                $randomKeys = (array) array_rand($productIds, $nbItems);
+                
+                foreach ($randomKeys as $key) {
+                    $items[] = [
+                        'product_id' => $productIds[$key],
+                        'quantity'   => rand(1, 2),
+                        'unit_price' => rand(150, 600)
+                    ];
+                }
+
                 $days = rand(1, 365);
-                $this->createOrder($cid, $pId, $qty, $price, "-$days days", 'PAID');
+                $this->createOrder($cid, $items, "-$days days", 'PAID');
             }
         }
 
@@ -171,9 +182,14 @@ class DataSeeder extends Seeder
         return $id;
     }
 
-    private function createOrder($client, $prod, $qty, $price, $dateStr, $status) {
+    private function createOrder($client, $items, $dateStr, $status) {
         $dateSQL = date('Y-m-d H:i:s', strtotime($dateStr));
-        $total = $qty * $price;
+        
+        $total = 0;
+        foreach ($items as $item) {
+            $total += $item['quantity'] * $item['unit_price'];
+        }
+
         $this->db->table('orders')->insert([
             'customer_id'          => $client, 
             'reference'            => 'CMD-' . strtoupper(bin2hex(random_bytes(4))),
@@ -188,11 +204,14 @@ class DataSeeder extends Seeder
             'delivery_country'     => 'France'
         ]);
         $idCmd = $this->db->insertID();
-        $this->db->table('order_items')->insert([
-            'order_id'      => $idCmd, 
-            'product_id'    => $prod,
-            'quantity'      => $qty, 
-            'unit_price'    => $price
-        ]);
+
+        foreach ($items as $item) {
+            $this->db->table('order_items')->insert([
+                'order_id'      => $idCmd, 
+                'product_id'    => $item['product_id'],
+                'quantity'      => $item['quantity'], 
+                'unit_price'    => $item['unit_price']
+            ]);
+        }
     }
 }

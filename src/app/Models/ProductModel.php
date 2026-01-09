@@ -246,8 +246,9 @@ class ProductModel extends Model
 
         $hasChanged = false;
         // Champs qui nécessitent une revalidation
+        // On exclut le prix car les changements de prix ne nécessitent pas de revalidation
         $sensitiveFields = [
-            'title', 'price', 'category_id', 
+            'title', 'category_id', 
             'short_description', 'long_description', 
             'dimensions', 'material'
         ];

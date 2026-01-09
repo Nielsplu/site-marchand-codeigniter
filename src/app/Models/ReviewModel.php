@@ -41,28 +41,60 @@ class ReviewModel extends Model
     //Recupere les stats global pour un vendeur (nombre d'avis et note moyenne)
     public function getSellerGlobalStats(int $sellerId): array
     {
-        $result = $this->select('COUNT(*) as count, AVG(rating) as avg_rating')
+        // On récupère le nombre TOTAL d'avis visible (y compris refusés) pour la cohérence avec la liste
+        // Mais la note moyenne n'est calculée que sur les avis PUBLIÉS car c'est ce que voient les clients
+        $result = $this->select("
+                            COUNT(*) as total_count, 
+                            AVG(CASE WHEN reviews.moderation_status = 'PUBLISHED' THEN reviews.rating ELSE NULL END) as avg_rating,
+                            COUNT(CASE WHEN reviews.moderation_status = 'PUBLISHED' THEN 1 ELSE NULL END) as published_count
+                       ")
                        ->join('products', 'products.id = reviews.product_id')
                        ->where('products.seller_id', $sellerId)
                        ->where('products.deleted_at', null) // Exclure produits supprimés
-                       ->where('reviews.moderation_status', 'PUBLISHED') // Exclure avis non publiés (cohérence dashboard)
                        ->asArray()
                        ->first();
 
-        return $result ?? ['count' => 0, 'avg_rating' => 0];
+        return [
+            'count'           => $result['total_count'] ?? 0, 
+            'published_count' => $result['published_count'] ?? 0,
+            'avg_rating'      => $result['avg_rating'] ?? 0
+        ];
     }
 
     //Recupere les avis paginé pour un vendeur
-    public function getSellerReviews(int $sellerId, int $perPage = 10)
+    public function getSellerReviews(int $sellerId, int $perPage = 10, string $sort = 'date_desc')
     {
-        return $this->select('reviews.*, products.title as product_title, products.id as product_id, users.firstname, users.lastname')
+        $builder = $this->select('reviews.*, products.title as product_title, products.id as product_id, users.firstname, users.lastname')
+                    ->select("(SELECT COUNT(DISTINCT o.id) 
+                               FROM orders o 
+                               JOIN order_items oi ON oi.order_id = o.id 
+                               JOIN products p ON p.id = oi.product_id 
+                               WHERE o.customer_id = reviews.customer_id 
+                               AND p.seller_id = {$sellerId}
+                               AND o.status != 'CANCELLED') as orders_count")
                     ->join('products', 'products.id = reviews.product_id')
                     ->join('customers', 'customers.user_id = reviews.customer_id')
                     ->join('users', 'users.id = customers.user_id')
                     ->where('products.seller_id', $sellerId)
-                    ->where('products.deleted_at', null) // Exclure produits supprimés
-                    ->orderBy('reviews.published_at', 'DESC')
-                    ->paginate($perPage);
+                    ->where('products.deleted_at', null); // Exclure produits supprimés
+        
+        switch ($sort) {
+            case 'date_asc':
+                $builder->orderBy('reviews.published_at', 'ASC');
+                break;
+            case 'rating_desc':
+                $builder->orderBy('reviews.rating', 'DESC');
+                break;
+            case 'rating_asc':
+                $builder->orderBy('reviews.rating', 'ASC');
+                break;
+            case 'date_desc':
+            default:
+                $builder->orderBy('reviews.published_at', 'DESC');
+                break;
+        }
+
+        return $builder->paginate($perPage);
     }
 
     // Recupere les avis pour l'affichage
@@ -99,6 +131,13 @@ class ReviewModel extends Model
                     ->where('product_id', $productId)
                     ->where('moderation_status', 'PUBLISHED')
                     ->first();
+    }
+
+    public function countPublishedReviewsForUser(int $userId)
+    {
+        return $this->where('customer_id', $userId)
+                    ->where('moderation_status', 'PUBLISHED')
+                    ->countAllResults();
     }
 
     // Verifie si un client a deja note un produit
@@ -188,7 +227,10 @@ class ReviewModel extends Model
         return $this->select('reviews.*, products.title as product_name, products.deleted_at as product_deleted_at')
                     ->join('products', 'products.id = reviews.product_id', 'left')
                     ->where('reviews.customer_id', $userId) 
-                    ->orderBy('reviews.published_at', 'DESC')
+                    // Use created_at if published_at is problematic for pending reviews, 
+                    // but typically published_at = created_at in timestamps mode.
+                    // However, we must ensure we get the latest ones.
+                    ->orderBy('reviews.id', 'DESC') 
                     ->paginate($perPage);
     }
 }

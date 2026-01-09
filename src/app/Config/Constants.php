@@ -62,7 +62,7 @@ defined('REVIEW_PUBLISHED') || define('REVIEW_PUBLISHED', 'PUBLISHED');
 defined('REVIEW_REFUSED')   || define('REVIEW_REFUSED', 'REFUSED');
 
 //image par defaut
-defined('DEFAULT_PRODUCT_IMAGE') || define('DEFAULT_PRODUCT_IMAGE', 'https://images.unsplash.com/photo-1600166898405-da9535204843?q=80&w=400');
+defined('DEFAULT_PRODUCT_IMAGE') || define('DEFAULT_PRODUCT_IMAGE', 'https://placehold.co/600x400/EEE/31343C?font=montserrat&text=No+Image');
 
 /*
  |--------------------------------------------------------------------------

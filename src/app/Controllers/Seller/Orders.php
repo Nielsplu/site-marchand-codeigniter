@@ -11,11 +11,12 @@ class Orders extends SellerBaseController
     public function index()
     {
         $userId = $this->getSellerId();
+        $statusFilter = $this->request->getGet('status');
 
         $totalTurnover = $this->orderItemModel->getSellerTurnover($userId);
         $totalOrders   = $this->orderItemModel->getSellerTotalOrders($userId);
 
-        $pagedOrders = $this->orderItemModel->getSellerOrders($userId, 10);
+        $pagedOrders = $this->orderItemModel->getSellerOrders($userId, 10, $statusFilter);
         $pager       = $this->orderItemModel->pager;
 
         $orderIds = [];
@@ -45,9 +46,10 @@ class Orders extends SellerBaseController
         }
 
         return view('seller/orders/index', [
-            'orders' => $orders,
-            'pager'  => $pager,
-            'stats'  => [
+            'orders'        => $orders,
+            'pager'         => $pager,
+            'currentStatus' => $statusFilter,
+            'stats'         => [
                 'turnover' => $totalTurnover,
                 'count'    => $totalOrders
             ]
@@ -74,10 +76,21 @@ class Orders extends SellerBaseController
         return view('seller/orders/show', ['order' => $order]);
     }
 
-    // Marque une commande comme expédiée
-    public function ship($id)
+    // Change le statut d'une commande
+    public function updateStatus($id)
     {
         $userId = $this->getSellerId();
+        $newStatus = $this->request->getPost('status');
+
+        $allowedStatuses = [
+            'PREPARING' => 'En préparation',
+            'SHIPPED'   => 'Expédiée',
+            'DELIVERED' => 'Livrée'
+        ];
+
+        if (!array_key_exists($newStatus, $allowedStatuses)) {
+            return redirect()->back()->with('error', 'Statut invalide.');
+        }
         
         $items = $this->orderItemModel->getItemsForOrders($userId, [$id]);
         
@@ -87,14 +100,21 @@ class Orders extends SellerBaseController
         
         $orderModel = new \App\Models\OrderModel();
         
-        // On check si la commande n'est pas déjà annulée
         $currentOrder = $orderModel->find($id);
-        if ($currentOrder->status === ORDER_CANCELLED) {
-             return redirect()->back()->with('error', 'Impossible d\'expédier une commande annulée.');
+        if (in_array($currentOrder->status, ['CANCELLED', 'REFUNDED'])) {
+             return redirect()->back()->with('error', 'Impossible de modifier une commande annulée.');
         }
 
-        $orderModel->update($id, ['status' => ORDER_SHIPPED]);
+        $orderModel->update($id, ['status' => $newStatus]);
         
-        return redirect()->back()->with('message', 'Commande marquée comme expédiée.');
+        return redirect()->back()->with('message', "Statut mis à jour : " . $allowedStatuses[$newStatus]);
+    }
+
+    // Ancienne méthode (pour compatibilité si liens existants)
+    public function ship($id)
+    {
+        // Redirige vers la nouvelle méthode avec le bon paramètre
+        $this->request->setGlobal('post', ['status' => 'SHIPPED']);
+        return $this->updateStatus($id);
     }
 }
