@@ -13,7 +13,7 @@ class Address extends Entity
         'id'      => 'integer',
     ];
 
-    /// Returns the full address
+    // Retourne l'adresse complète formatée
     public function getFullAddress(): string
     {
         $number = !empty($this->attributes['number']) ? $this->attributes['number'] . ' ' : '';

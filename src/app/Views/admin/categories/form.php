@@ -36,8 +36,12 @@
                 </div>
             <?php endif; ?>
 
-            <form action="<?= site_url('admin/categories/save') ?>" method="post" class="space-y-6">
+            <?php $formAction = ($action === 'create') ? site_url('admin/categories') : site_url('admin/categories/' . $category->id); ?>
+            <form action="<?= $formAction ?>" method="post" class="space-y-6">
                 <?= csrf_field() ?>
+                <?php if ($action === 'edit'): ?>
+                    <input type="hidden" name="_method" value="PUT">
+                <?php endif; ?>
                 <input type="hidden" name="category_id" value="<?= old('category_id', $category->id) ?>">
 
                 <div>

@@ -1,7 +1,7 @@
 <?= $this->extend('admin/layout/base') ?>
 
 <?= $this->section('header') ?>
-    <?= view('admin/partials/header', [
+    <?= view('common/header', [
         'title'    => 'Utilisateurs',
         'subtitle' => 'Gestion des comptes clients et vendeurs',
         'action'   => '<a href="'. site_url('/') .'" class="text-xs font-bold text-muted hover:text-primary transition uppercase tracking-wide mr-4">Retour au site</a>'
@@ -46,8 +46,8 @@
                 </div>
 
                 <div class="flex flex-col sm:flex-row items-center gap-2 w-full xl:w-auto mt-2 xl:mt-0">
-                    <a href="<?= site_url('admin/users/approveSeller/' . $seller->user_id) ?>" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-bold shadow-md hover:shadow-lg transition w-full sm:w-auto text-center text-sm" >Approve</a>
-                    <form action="<?= site_url('admin/users/refuseSeller/' . $seller->user_id) ?>" method="post" class="flex gap-2 w-full sm:w-auto">
+                    <a href="<?= site_url('admin/users/approve/' . $seller->user_id) ?>" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-bold shadow-md hover:shadow-lg transition w-full sm:w-auto text-center text-sm" >Approve</a>
+                    <form action="<?= site_url('admin/users/reject/' . $seller->user_id) ?>" method="post" class="flex gap-2 w-full sm:w-auto">
                         <?= csrf_field() ?>
                         <input type="text" name="reason" class="flex-1 px-3 py-2 border border-border rounded-lg text-sm focus:ring-2 focus:ring-red-200 outline-none min-w-[150px]" placeholder="Reason (optional)...">
                         <button type="submit" class="bg-white text-red-600 border border-red-200 hover:bg-red-50 px-4 py-2 rounded-lg font-bold transition text-sm">Reject</button>
@@ -98,7 +98,7 @@
                         <td class="px-8 py-5 text-muted font-mono text-xs"><?= substr($user->created_at, 0, 10) ?></td>
                         <td class="px-8 py-5 text-center">
                             <a href="javascript:void(0)" 
-                               onclick="openDeleteModal('<?= site_url('admin/users/delete/' . $user->id) ?>')"
+                               onclick="openDeleteModal('<?= site_url('admin/users/' . $user->id) ?>')"
                                class="text-red-400 hover:text-red-600 font-bold transition p-2 hover:bg-red-50 rounded-lg inline-block">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                             </a>

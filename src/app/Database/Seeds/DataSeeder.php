@@ -142,7 +142,7 @@ class DataSeeder extends Seeder
     private function createUser($email, $lastname, $firstname, $role) {
         $this->db->table('users')->insert([
             'email'      => $email,
-            'password'   => password_hash('123456', PASSWORD_DEFAULT),
+            'password'   => password_hash('1234', PASSWORD_DEFAULT),
             'lastname'   => $lastname,
             'firstname'  => $firstname,
             'role'       => $role,

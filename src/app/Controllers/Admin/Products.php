@@ -1,9 +1,11 @@
 <?php
 
 namespace App\Controllers\Admin;
+Use Exception;
 
 class Products extends AdminBaseController
 {
+    // Affiche la modération des produits
     public function index()
     {
         $data = array_merge($this->adminData, [
@@ -17,6 +19,7 @@ class Products extends AdminBaseController
         return view('admin/products/index', $data);
     }
 
+    // Approuve un produit en attente
     public function approve($id)
     {
         if (!$this->productModel->find($id)) {
@@ -26,6 +29,7 @@ class Products extends AdminBaseController
         return redirect()->to('admin/products')->with('success', "Produit validé et mis en ligne.");
     }
 
+    // Refuse un produit en attente avec une raison
     public function reject($id)
     {
         $reason = trim((string)$this->request->getVar('reason'));
@@ -41,11 +45,12 @@ class Products extends AdminBaseController
         try {
             $this->productModel->rejectProduct($id, $reason);
             return redirect()->back()->with('warning', 'Produit refusé (Raison : ' . $reason . ')');
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             return redirect()->back()->with('error', 'Erreur SQL : ' . $e->getMessage());
         }
     }
 
+    // Supprime un produit
     public function delete($id)
     {
         if ($this->productModel->find($id)) {

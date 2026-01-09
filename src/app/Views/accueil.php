@@ -70,7 +70,7 @@
                         
                         <article class="card">
                             <a href="<?= base_url('product/' . $id) ?>" class="card-image-wrapper">
-                                <img src="<?= base_url('images/' . esc($product->image)) ?>" 
+                                <img src="<?= base_url('uploads/products/' . esc($product->image)) ?>" 
                                     alt="<?= esc($product->title) ?>" 
                                     class="card-image"
                                     onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1600166898405-da9535204843?q=80&w=400';">

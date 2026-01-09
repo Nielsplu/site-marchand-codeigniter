@@ -19,7 +19,7 @@ trait ImageTrait
             return $filename;
         }
         
-        return base_url('images/' . $filename);
+        return base_url('uploads/' . $filename);
     }
 
     // Alias for getImageUrl to match Entity usage

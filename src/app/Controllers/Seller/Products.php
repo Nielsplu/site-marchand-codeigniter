@@ -41,7 +41,10 @@ class Products extends SellerBaseController
     public function index()
     {
         $userId = $this->getSellerId();
+<<<<<<< HEAD
         $seller = $this->sellerModel->find($userId);
+=======
+>>>>>>> 14-creaton-vue-vendeur-gestion-de-l-uploads-des-images
         
         $myProducts = $this->productModel->getSellerProducts($userId, 12);
         $pager = $this->productModel->pager;
@@ -57,7 +60,10 @@ class Products extends SellerBaseController
         return view('seller/products/index', [
             'myProducts'      => $myProducts,
             'currentSellerId' => $userId,
+<<<<<<< HEAD
             'isSellerValidated' => $seller && $seller->isActive(),
+=======
+>>>>>>> 14-creaton-vue-vendeur-gestion-de-l-uploads-des-images
             'pager'           => $pager,
             'stats'           => [
                 'total'    => $totalProducts,
@@ -80,11 +86,14 @@ class Products extends SellerBaseController
     // Affiche le formulaire de création
     public function new()
     {
+<<<<<<< HEAD
         $seller = $this->sellerModel->find($this->getSellerId());
         if (!$seller || !$seller->isActive()) {
             return redirect()->back()->with('error', 'Vous ne pouvez pas ajouter de produit tant que votre compte n\'est pas validé.');
         }
 
+=======
+>>>>>>> 14-creaton-vue-vendeur-gestion-de-l-uploads-des-images
         $categories = $this->categoryModel->orderBy('name', 'ASC')->findAll();
         return view('seller/products/create', ['categories' => $categories]);
     }
@@ -92,11 +101,14 @@ class Products extends SellerBaseController
     // Traite le formulaire de création soumis
     public function create()
     {
+<<<<<<< HEAD
         $seller = $this->sellerModel->find($this->getSellerId());
         if (!$seller || !$seller->isActive()) {
             return redirect()->back()->with('error', 'Vous ne pouvez pas ajouter de produit tant que votre compte n\'est pas validé.');
         }
 
+=======
+>>>>>>> 14-creaton-vue-vendeur-gestion-de-l-uploads-des-images
         $input = $this->request->getPost();
         $input['seller_id'] = $this->getSellerId();
         $input['product_status'] = defined('STATUS_PENDING') ? STATUS_PENDING : 1;

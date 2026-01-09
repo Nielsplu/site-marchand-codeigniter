@@ -4,6 +4,7 @@ namespace App\Controllers\Admin;
 
 class Dashboard extends AdminBaseController
 {
+    // Affiche le tableau de bord admin
     public function index()
     {
         $pendingProductsCount = $this->adminData['pendingProductsCount'];

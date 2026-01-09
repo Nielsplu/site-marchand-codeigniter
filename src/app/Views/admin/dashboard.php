@@ -10,10 +10,12 @@
     ';
     ?>
 
-    <?= view('admin/partials/header', [
+    <?= view('common/header', [
         'title'    => 'Vue d\'ensemble',
         'subtitle' => 'Bienvenue dans votre espace d\'administration',
-        'action'   => $headerAction
+        'action'   => $headerAction,
+        'theme'    => 'primary', // Optional, default is primary
+        'initial'  => 'A'        // Optional, default is A
     ]) ?>
 <?= $this->endSection() ?>
 

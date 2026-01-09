@@ -1,7 +1,7 @@
 <?= $this->extend('admin/layout/base') ?>
 
 <?= $this->section('header') ?>
-    <?= view('admin/partials/header', [
+    <?= view('common/header', [
         'title'    => 'Modération des Produits',
         'subtitle' => 'Validation et Conformité du catalogue',
         'action'   => '<a href="'. site_url('/') .'" class="text-xs font-bold text-muted hover:text-primary transition uppercase tracking-wide mr-4">Retour au site</a>'
@@ -27,7 +27,7 @@
                 <div class="w-24 h-24 flex-shrink-0 bg-gray-100 rounded-lg overflow-hidden border border-border relative group-hover:border-accent transition-colors cursor-pointer"
                      onclick='openModal(<?= json_encode($prod, JSON_HEX_APOS | JSON_HEX_QUOT) ?>)'>
                     <?php if(!empty($prod->image)): ?>
-                        <img src="<?= base_url('uploads/products/' . $prod->image) ?>" class="w-full h-full object-cover">
+                        <img src="<?= base_url('uploads/products/' . $prod->id . '/' . $prod->image) ?>" class="w-full h-full object-cover">
                     <?php else: ?>
                         <div class="w-full h-full flex items-center justify-center text-gray-300"><svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg></div>
                     <?php endif; ?>
@@ -40,7 +40,7 @@
                     <div class="flex justify-between items-start">
                         <h4 class="font-serif text-xl font-bold text-primary group-hover:text-accent transition-colors cursor-pointer" 
                             onclick='openModal(<?= json_encode($prod, JSON_HEX_APOS | JSON_HEX_QUOT) ?>)'>
-                            <?= esc($prod->title) ?>
+                            <?= esc($prod->title) ?> <span class="text-sm text-gray-400 font-normal">#<?= $prod->id ?></span>
                         </h4>
                         <button onclick='openModal(<?= json_encode($prod, JSON_HEX_APOS | JSON_HEX_QUOT) ?>)' class="text-gray-400 hover:text-accent p-1" title="View details">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
@@ -99,16 +99,18 @@
                             <div class="w-10 h-10 rounded-lg bg-gray-100 overflow-hidden border border-border cursor-pointer" 
                                  onclick='openModal(<?= json_encode($prod, JSON_HEX_APOS | JSON_HEX_QUOT) ?>)'>
                                 <?php if(!empty($prod->image)): ?>
-                                    <img src="<?= base_url('uploads/products/' . $prod->image) ?>" class="w-full h-full object-cover">
+                                    <img src="<?= base_url('uploads/products/' . $prod->id . '/' . $prod->image) ?>" class="w-full h-full object-cover">
                                 <?php else: ?>
-                                    <div class="w-full h-full flex items-center justify-center text-gray-300"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg></div>
+                                    <div class="w-full h-full flex items-center justify-center text-gray-300">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                    </div>
                                 <?php endif; ?>
                             </div>
                         </td>
                         <td class="px-8 py-4">
                             <div class="font-bold text-primary cursor-pointer hover:text-accent transition-colors"
                                  onclick='openModal(<?= json_encode($prod, JSON_HEX_APOS | JSON_HEX_QUOT) ?>)'>
-                                <?= esc($prod->title) ?>
+                                <?= esc($prod->title) ?> <span class="text-xs text-gray-400 font-normal">#<?= $prod->id ?></span>
                             </div>
                             <div class="text-xs text-muted mt-0.5"><?= esc($prod->category_name) ?></div>
                         </td>
@@ -137,7 +139,7 @@
                         </td>
                         <td class="px-8 py-4 text-center">
                             <a href="javascript:void(0)" 
-                               onclick="openDeleteModal('<?= site_url('admin/products/delete/' . $prod->id) ?>')"
+                               onclick="openDeleteModal('<?= site_url('admin/products/' . $prod->id) ?>')"
                                class="text-red-400 hover:text-red-600 font-bold transition p-2 hover:bg-red-50 rounded-lg inline-block">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                             </a>
@@ -174,13 +176,17 @@
                     <div class="px-6 py-6">
                         <div class="flex flex-col md:flex-row gap-8">
                             
-                            <div class="w-full md:w-1/2">
-                                <div class="aspect-square bg-gray-100 rounded-xl overflow-hidden border border-border flex items-center justify-center shadow-inner relative group">
-                                    <img id="modal-img" src="" alt="Product" class="w-full h-full object-cover hidden transition-transform duration-500 group-hover:scale-105">
+                            <div class="w-full md:w-1/2 space-y-4">
+                                <div id="modal-image-container" class="aspect-square bg-gray-100 rounded-xl overflow-hidden border border-border flex items-center justify-center shadow-inner relative group">
+                                    <img id="modal-main-img" src="" alt="Product" class="w-full h-full object-contain hidden transition-transform duration-500 group-hover:scale-105">
                                     <div id="modal-no-img" class="flex flex-col items-center gap-2 text-gray-400 hidden">
                                         <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                                         <span class="text-xs uppercase tracking-widest font-bold">No Image</span>
                                     </div>
+                                </div>
+                                <!-- Thumbnails -->
+                                <div id="modal-thumbnails" class="flex gap-2 justify-center mt-4">
+                                    <!-- Dynamic content -->
                                 </div>
                             </div>
 
@@ -238,8 +244,9 @@
 <?= $this->section('scripts') ?>
 <script>
     const modal = document.getElementById('productModal');
-    const modalImg = document.getElementById('modal-img');
+    const modalMainImg = document.getElementById('modal-main-img'); // Updated ID
     const modalNoImg = document.getElementById('modal-no-img');
+    const modalThumbnails = document.getElementById('modal-thumbnails'); // Added container
 
     function openModal(prod) {
         document.getElementById('modal-titre').textContent = prod.title || prod.titre;
@@ -255,13 +262,60 @@
         document.getElementById('modal-desc').textContent = desc;
 
         // Image Handling
-        const imageFile = prod.image; 
-        if (imageFile) {
-            modalImg.src = '<?= base_url('uploads/products/') ?>' + '/' + imageFile;
-            modalImg.classList.remove('hidden');
-            modalNoImg.classList.add('hidden');
+        modalThumbnails.innerHTML = '';
+        modalMainImg.classList.add('hidden');
+        modalNoImg.classList.add('hidden');
+
+        // Extract images (supports comma-separated list or single image)
+        let images = [];
+        if (prod.images && typeof prod.images === 'string') {
+            // Split, clean, and limit to 5 images
+            images = prod.images.split(',')
+                .map(i => i.trim())
+                .filter(i => i !== '')
+                .slice(0, 5); 
+        } else if (prod.image) {
+            images = [prod.image];
+        }
+
+        const baseUrl = '<?= base_url('uploads/products/') ?>/';
+
+        if (images.length > 0) {
+            // Updated Path Logic for Subfolders
+            const basePath = baseUrl + prod.id + '/';
+
+            // Show Main Image
+            modalMainImg.src = basePath + images[0];
+            modalMainImg.classList.remove('hidden');
+
+            // Generate Thumbnails
+            if (images.length > 1) {
+                images.forEach((img, index) => {
+                    const thumbDiv = document.createElement('div');
+                    // Styling for thumbnails
+                    const isActive = index === 0 ? 'border-primary ring-2 ring-primary/20 scale-105' : 'border-transparent opacity-60 hover:opacity-100 hover:scale-105';
+                    thumbDiv.className = `w-14 h-14 rounded-lg border-2 ${isActive} overflow-hidden cursor-pointer flex-shrink-0 transition-all duration-200 bg-white shadow-sm`;
+                    thumbDiv.innerHTML = `<img src="${basePath + img}" class="w-full h-full object-cover">`;
+                    
+                    thumbDiv.onclick = () => {
+                    // Update Main Image with Fade Effect
+                    modalMainImg.style.opacity = '0';
+                    setTimeout(() => {
+                        modalMainImg.src = basePath + img;
+                        modalMainImg.style.opacity = '1';
+                    }, 150);
+                    
+                    // Update active styles
+                    Array.from(modalThumbnails.children).forEach(child => {
+                        child.className = 'w-14 h-14 rounded-lg border-2 border-transparent opacity-60 hover:opacity-100 hover:scale-105 overflow-hidden cursor-pointer flex-shrink-0 transition-all duration-200 bg-white shadow-sm';
+                    });
+                    thumbDiv.className = 'w-14 h-14 rounded-lg border-2 border-primary ring-2 ring-primary/20 scale-105 overflow-hidden cursor-pointer flex-shrink-0 transition-all duration-200 bg-white shadow-sm';
+                    };
+                    
+                    modalThumbnails.appendChild(thumbDiv);
+                });
+            }
         } else {
-            modalImg.classList.add('hidden');
             modalNoImg.classList.remove('hidden');
         }
 

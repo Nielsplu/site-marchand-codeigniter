@@ -28,12 +28,12 @@ class Product extends Entity
         'average_rating'   => 'float',
     ];
 
-    //Check if product is available
+    // verifie si le produit est disponible
     public function isAvailable(): bool
     {
         return (
-            $this->attributes['product_status'] === STATUS_APPROVED && 
-            $this->attributes['stock_available'] > 0
+            $this->product_status === STATUS_APPROVED && 
+            $this->stock_available > 0
         );
     }
 
@@ -42,19 +42,19 @@ class Product extends Entity
         return $this->isAvailable();
     }
 
-    //Bonus function to warn sellers of low stock
+    // avertit les vendeurs si le stock est bas
     public function needsStock(): bool
     {
         return $this->stock_available <= 3;
     }
 
-    //For price display
+    // pour l'affichage du prix
     public function getFormattedPrice(): string
     {
         return $this->formatPrice($this->attributes['price']);
     }
 
-    //Returns product link
+    // retourne le lien du produit
     public function getLink(): string
     {
         if (!empty($this->attributes['alias'])) {
@@ -63,14 +63,7 @@ class Product extends Entity
         return base_url('product/' . $this->attributes['id']);
     }
 
-    public function getImage(): string
-    {
-        $img = $this->attributes['image'] ?? $this->attributes['file_name'] ?? null;
-        
-        return $this->getUrlImage($img);
-    }
-
-    //Calculate average rating for display
+    // calcule la note moyenne pour l'affichage
     public function getAverageRating(): float
     {
         return round($this->attributes['average_rating'] ?? 0, 1);

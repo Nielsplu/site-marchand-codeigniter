@@ -124,12 +124,22 @@ _modules/*
 
 /results/
 /phpunit*.xml
+<<<<<<< HEAD
 <<<<<<< Updated upstream
 =======
+=======
+>>>>>>> 14-creaton-vue-vendeur-gestion-de-l-uploads-des-images
 
 #-------------------------
 # Public Uploads
 #-------------------------
+<<<<<<< HEAD
 public/uploads/products/*
 !public/uploads/products/.gitkeep
 >>>>>>> Stashed changes
+=======
+public/uploads/*
+!public/uploads/products/
+public/uploads/products/*
+!public/uploads/products/.gitkeep
+>>>>>>> 14-creaton-vue-vendeur-gestion-de-l-uploads-des-images

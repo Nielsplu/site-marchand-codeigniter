@@ -5,8 +5,8 @@
     </div>
     <div class="flex items-center gap-4">
         <?= $action ?? '' ?>
-        <div class="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center font-serif font-bold text-lg shadow-lg shadow-primary/20">
-            A
+        <div class="w-10 h-10 rounded-full bg-accent text-white flex items-center justify-center font-serif font-bold text-lg shadow-lg shadow-accent/20">
+            S
         </div>
     </div>
 </header>

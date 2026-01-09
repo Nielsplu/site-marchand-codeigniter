@@ -253,6 +253,7 @@
                                     if ($product->product_status == STATUS_PENDING) $statusLabel = 'En attente';
                                     elseif ($product->product_status == STATUS_APPROVED) $statusLabel = 'Validé';
                                 ?>
+<<<<<<< HEAD
                                 <div class="flex flex-col gap-2">
                                     <input type="text" disabled value="<?= esc($statusLabel) ?>" class="w-full rounded-lg border border-gray-200 bg-gray-100 text-gray-500 text-sm py-2.5 px-3 cursor-not-allowed">
                                     
@@ -263,6 +264,9 @@
                                         </div>
                                     <?php endif; ?>
                                 </div>
+=======
+                                <input type="text" disabled value="<?= esc($statusLabel) ?>" class="w-full rounded-lg border border-gray-200 bg-gray-100 text-gray-500 text-sm py-2.5 px-3 cursor-not-allowed">
+>>>>>>> 14-creaton-vue-vendeur-gestion-de-l-uploads-des-images
                             </div>
                         </div>
                     </div>

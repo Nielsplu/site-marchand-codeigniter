@@ -11,7 +11,7 @@ class ProductPhoto extends Entity
 
     protected $casts = [
         'product_id'    => 'integer',
-        'photo_id'      => 'integer',
+        'id'            => 'integer',
         'display_order' => 'integer', 
     ];
 
@@ -19,7 +19,9 @@ class ProductPhoto extends Entity
     public function getSrc(): string
     {
         $file = $this->attributes['file_name'] ?? null;
-        return $this->getImageUrl('products/' . $file);
+        if (!$file) return '';
+        
+        return $this->getImageUrl('products/' . $this->attributes['product_id'] . '/' . $file);
     }
 
     // Checks if the photo is the main one

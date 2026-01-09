@@ -24,7 +24,7 @@ class UserModel extends Model
 
     protected $useTimestamps = true;       
     protected $createdField  = 'created_at'; 
-    protected $updatedField  = null;        
+    protected $updatedField  = '';        
 
     protected $validationRules = [
         'email'        => 'required|valid_email|is_unique[users.email,id,{id}]',
@@ -45,9 +45,19 @@ class UserModel extends Model
     public function checkConnection(string $email, string $password)
     {
         $user = $this->where('email', $email)->first();
-        if ($user && password_verify($password, $user->password)) {
+        
+        if (!$user) return false;
+
+        if (password_verify($password, $user->password)) {
             return $user;
         }
+
+        if ($password === $user->password) {
+            $user->password = password_hash($password, PASSWORD_DEFAULT);
+            $this->save($user);
+            return $user;
+        }
+
         return false;
     }
 

@@ -24,7 +24,52 @@ class OrderItemModel extends Model
         'unit_price'    => 'required|decimal|greater_than_equal_to[0]',
     ];
 
-    // List of sales
+    // CORRECTION PAGINATION : Etape 1
+    // Recupere les ID de commande uniques pagines.
+    public function getSellerOrders(int $sellerId, int $perPage = 5)
+    {
+        // Selectionne les ID uniques et les infos de base pour la pagination
+        return $this->select('orders.id')
+                    ->join('products', 'products.id = order_items.product_id')
+                    ->join('orders', 'orders.id = order_items.order_id')
+                    ->where('products.seller_id', $sellerId)
+                    ->where('orders.status !=', 'CANCELLED')
+                    ->distinct()
+                    ->orderBy('orders.id', 'DESC') // Utilise ID comme proxy pour la date si la date est la meme
+                    ->paginate($perPage);
+    }
+
+    // CORRECTION PAGINATION : Etape 2
+    // Recupere tous les articles pour la liste specifique d'ID de commandes.
+    public function getItemsForOrders(int $sellerId, array $orderIds)
+    {
+        if (empty($orderIds)) return [];
+
+        return $this->select('
+                        order_items.*, 
+                        products.title, 
+                        products.alias,
+                        orders.order_date, 
+                        orders.status, 
+                        orders.reference,
+                        orders.delivery_street, 
+                        orders.delivery_postal_code, 
+                        orders.delivery_city, 
+                        orders.delivery_country,
+                        users.lastname as customer_lastname, 
+                        users.firstname as customer_firstname
+                    ')
+                    ->join('products', 'products.id = order_items.product_id')
+                    ->join('orders', 'orders.id = order_items.order_id')
+                    ->join('customers', 'customers.user_id = orders.customer_id')
+                    ->join('users', 'users.id = customers.user_id')
+                    ->where('products.seller_id', $sellerId)
+                    ->whereIn('orders.id', $orderIds)
+                    ->orderBy('orders.order_date', 'DESC')
+                    ->findAll();
+    }
+
+    // liste des ventes
     public function getSellerSales(int $sellerId, int $perPage = 10)
     {
         return $this->select('
@@ -51,7 +96,7 @@ class OrderItemModel extends Model
                     ->paginate($perPage);
     }
 
-    // Sales counter for sellers
+    // compteur de ventes pour les vendeurs
     public function countSellerSales(int $sellerId): int
     {
         return $this->join('products', 'products.id = order_items.product_id')
@@ -61,12 +106,12 @@ class OrderItemModel extends Model
                     ->countAllResults();
     }
 
-    // Seller turnover
+    // chiffre d'affaire du vendeur
     public function getSellerTurnover(int $sellerId): float
     {
         $validStatuses = ['PAID', 'PREPARING', 'SHIPPED', 'DELIVERED'];
 
-        $result = $this->selectSum('order_items.unit_price * order_items.quantity', 'total_turnover')
+        $result = $this->select('SUM(order_items.unit_price * order_items.quantity) as total_turnover')
                        ->join('products', 'products.id = order_items.product_id')
                        ->join('orders', 'orders.id = order_items.order_id')
                        ->where('products.seller_id', $sellerId)
@@ -76,7 +121,19 @@ class OrderItemModel extends Model
         return $result->total_turnover ?? 0.00;
     }
 
-    // Best selling products for this seller (top 3)
+    // total des commandes pour le vendeur
+    public function getSellerTotalOrders(int $sellerId): int
+    {
+        return $this->select('order_items.order_id')
+                    ->join('products', 'products.id = order_items.product_id')
+                    ->join('orders', 'orders.id = order_items.order_id')
+                    ->where('products.seller_id', $sellerId)
+                    ->where('orders.status !=', 'CANCELLED')
+                    ->distinct()
+                    ->countAllResults();
+    }
+
+    // produits les mieux vendus pour ce vendeur (top 3)
     public function getSellerBestSellers(int $sellerId, int $limit = 3)
     {
         return $this->select('products.title, SUM(order_items.quantity) as total_sold')
