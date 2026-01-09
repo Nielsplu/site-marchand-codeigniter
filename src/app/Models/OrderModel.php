@@ -42,6 +42,20 @@ class OrderModel extends Model
         return $builder->paginate($perPage, 'orders');
     }
 
+    // Client: Get orders for logged user
+    public function getUserOrders(int $userId, int $perPage = 10)
+    {
+        return $this->where('customer_id', $userId)
+                    ->orderBy('order_date', 'DESC')
+                    ->paginate($perPage);
+    }
+    
+    // Client: Count orders
+    public function countUserOrders(int $userId)
+    {
+        return $this->where('customer_id', $userId)->countAllResults();
+    }
+
     // Calculate global total amount
     public function getGlobalTotalAmount(): float
     {
@@ -125,5 +139,12 @@ class OrderModel extends Model
                     ->join('users', 'users.id = customers.user_id')
                     ->orderBy('order_date', 'DESC')
                     ->findAll($limit);
+    }
+
+    public function getPaginatedOrdersForClient(int $clientId, int $perPage = 10): array
+    {
+        return $this->where('customer_id', $clientId)
+                    ->orderBy('order_date', 'DESC')
+                    ->paginate($perPage);
     }
 }

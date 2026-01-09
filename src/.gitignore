@@ -124,3 +124,12 @@ _modules/*
 
 /results/
 /phpunit*.xml
+<<<<<<< Updated upstream
+=======
+
+#-------------------------
+# Public Uploads
+#-------------------------
+public/uploads/products/*
+!public/uploads/products/.gitkeep
+>>>>>>> Stashed changes
