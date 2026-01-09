@@ -50,14 +50,6 @@ class Checkout extends BaseController
             return redirect()->to('cart');
         }
 
-        // Vérification ultime des stocks avant validation
-        $productModel = model('App\Models\ProductModel');
-        foreach ($items as $item) {
-            if (!$productModel->hasSufficientStock($item->product_id, $item->quantity)) {
-                return redirect()->to('cart')->with('error', "Stock insuffisant pour l'article : " . $item->title);
-            }
-        }
-
         // Validation des champs du formulaire
         $rules = [
             'address'     => 'required|min_length[5]',

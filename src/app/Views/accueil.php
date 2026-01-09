@@ -87,11 +87,19 @@
                                 
                                 <div class="card-footer">
                                     <span class="price"><?= $product->getFormattedPrice() ?></span>
-                                    <form action="<?= base_url('cart/add') ?>" method="post" onclick="event.stopPropagation();">
-                                        <?= csrf_field() ?>
-                                        <input type="hidden" name="product_id" value="<?= $id ?>">
-                                        <button type="submit" class="btn-circle" style="border:none; cursor:pointer; font-family:inherit;" aria-label="Ajouter au panier">+</button>
-                                    </form>
+                                    
+                                    <?php if ($product->stock_available > 0): ?>
+                                        <form action="<?= base_url('cart/add') ?>" method="post" onclick="event.stopPropagation();">
+                                            <?= csrf_field() ?>
+                                            <input type="hidden" name="product_id" value="<?= $id ?>">
+                                            <button type="submit" class="btn-circle" style="border:none; cursor:pointer; font-family:inherit;" aria-label="Ajouter au panier">+</button>
+                                        </form>
+                                    <?php else: ?>
+                                        <div style="display:flex; align-items:center; gap:5px;">
+                                            <span style="font-size:0.8rem; color:red; font-weight:600;">Épuisé</span>
+                                            <button type="button" class="btn-circle" style="border:none; background-color:#e0e0e0; color:#999; cursor:not-allowed;" disabled>+</button>
+                                        </div>
+                                    <?php endif; ?>
                                 </div>
                             </div>
                         </article>
