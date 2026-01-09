@@ -96,15 +96,32 @@
                          <label class="block text-sm font-semibold mb-2">Vous êtes ?</label>
                          <div class="flex gap-4">
                              <label class="flex items-center gap-2 cursor-pointer">
-                                 <input type="radio" name="role" value="client" class="text-accent focus:ring-accent" <?php if(old('role') !== 'vendeur') echo 'checked'; ?>>
+                                 <input type="radio" name="role" value="client" id="role_client" class="text-accent focus:ring-accent" <?php if(old('role') !== 'vendeur') echo 'checked'; ?>>
                                  <span>Client</span>
                              </label>
                              <label class="flex items-center gap-2 cursor-pointer">
-                                 <input type="radio" name="role" value="vendeur" class="text-accent focus:ring-accent" <?php if(old('role') === 'vendeur') echo 'checked'; ?>>
+                                 <input type="radio" name="role" value="vendeur" id="role_vendeur" class="text-accent focus:ring-accent" <?php if(old('role') === 'vendeur') echo 'checked'; ?>>
                                  <span>Vendeur</span>
                              </label>
                          </div>
                     </div>
+
+                    <div id="seller-fields" class="mb-5 border-l-4 border-accent pl-4 <?php if(old('role') !== 'vendeur') echo 'hidden'; ?>">
+                        <h3 class="text-lg font-semibold mb-3 text-accent">Informations Vendeur</h3>
+                        <div class="mb-3">
+                            <label for="shop_name" class="block text-sm font-semibold mb-2">Nom de la boutique</label>
+                            <input type="text" name="shop_name" id="shop_name" class="w-full px-4 py-3 rounded-lg border border-border focus:outline-none focus:border-accent bg-white" placeholder="Ma Boutique de Tapis" value="<?= old('shop_name') ?>">
+                        </div>
+                        <div class="mb-3">
+                            <label for="siret" class="block text-sm font-semibold mb-2">Numéro SIRET</label>
+                            <input type="text" name="siret" id="siret" class="w-full px-4 py-3 rounded-lg border border-border focus:outline-none focus:border-accent bg-white" placeholder="12345678900012" value="<?= old('siret') ?>">
+                        </div>
+                        <div class="mb-3">
+                            <label for="shop_description" class="block text-sm font-semibold mb-2">Description de la boutique</label>
+                            <textarea name="shop_description" id="shop_description" class="w-full px-4 py-3 rounded-lg border border-border focus:outline-none focus:border-accent bg-white" placeholder="Spécialiste des tapis d'orient..." rows="3"><?= old('shop_description') ?></textarea>
+                        </div>
+                    </div>
+
                     <div class="mb-5">
                         <label for="email" class="block text-sm font-semibold mb-2">Email</label>
                         <input type="email" name="email" id="email" class="w-full px-4 py-3 rounded-lg border border-border focus:outline-none focus:border-accent bg-white" placeholder="exemple@mail.com" value="<?= old('email') ?>" required>
@@ -127,5 +144,30 @@
         <!-- Visual Section (Second) -->
         <div class="hidden lg:block w-1/2 bg-cover bg-center" style="background-image: url('https://www.allotapis.com/86136/tapis-salon-vintage-courbe-retro-geo.jpg');"></div>
     </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const roleRadios = document.querySelectorAll('input[name="role"]');
+            const sellerFields = document.getElementById('seller-fields');
+            const sellerInputs = sellerFields.querySelectorAll('input, textarea');
+
+            function toggleSellerFields() {
+                const isSeller = document.querySelector('input[name="role"]:checked').value === 'vendeur';
+                if (isSeller) {
+                    sellerFields.classList.remove('hidden');
+                    sellerInputs.forEach(input => input.setAttribute('required', 'required'));
+                } else {
+                    sellerFields.classList.add('hidden');
+                    sellerInputs.forEach(input => input.removeAttribute('required'));
+                }
+            }
+
+            roleRadios.forEach(radio => {
+                radio.addEventListener('change', toggleSellerFields);
+            });
+
+            // Initial check
+            toggleSellerFields();
+        });
+    </script>
 </body>
 </html>

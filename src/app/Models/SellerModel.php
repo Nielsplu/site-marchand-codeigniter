@@ -27,6 +27,7 @@ class SellerModel extends Model
     ];
 
     protected $validationRules = [
+        'user_id'   => 'permit_empty', // Nécessaire pour le placeholder {user_id} dans la règle is_unique
         'shop_name' => 'required|min_length[3]',
         'siret'     => 'required|exact_length[14]|is_unique[sellers.siret,user_id,{user_id}]',
         'status'    => 'in_list['.SELLER_PENDING.','.SELLER_VALIDATED.','.SELLER_REFUSED.','.SELLER_SUSPENDED.']',

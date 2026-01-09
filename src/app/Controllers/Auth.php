@@ -3,7 +3,7 @@
 namespace App\Controllers;
 
 use App\Controllers\BaseController;
-use App\Models\UserModel;
+use App\Models\AuthModel;
 
 class Auth extends BaseController
 {
@@ -20,8 +20,8 @@ class Auth extends BaseController
         $email = $this->request->getPost('email');
         $password = $this->request->getPost('password');
 
-        $userModel = new UserModel();
-        $user = $userModel->checkConnection($email, $password);
+        $authModel = new AuthModel();
+        $user = $authModel->checkConnection($email, $password);
 
         if ($user) {
             session()->set('user', $user);
@@ -50,10 +50,25 @@ class Auth extends BaseController
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
 
-        $userModel = new UserModel();
+        $authModel = new AuthModel();
         
         $role = $this->request->getPost('role');
         $roleValue = ($role === 'vendeur') ? 'SELLER' : 'CUSTOMER';
+        $sellerData = null;
+
+        if ($roleValue === 'SELLER') {
+            $sellerData = [
+                'shop_name' => $this->request->getPost('shop_name'),
+                'shop_description' => $this->request->getPost('shop_description'),
+                'siret' => $this->request->getPost('siret'),
+            ];
+
+            // Validation spécifique vendeur avant de tenter l'insertion globale
+            $sellerModel = new \App\Models\SellerModel();
+            if (!$sellerModel->validate($sellerData)) {
+                return redirect()->back()->withInput()->with('errors', $sellerModel->errors());
+            }
+        }
         
         $data = [
             'lastname'  => $this->request->getPost('lastname'),
@@ -63,15 +78,12 @@ class Auth extends BaseController
             'role'      => $roleValue
         ];
 
-        // Ensure we are passing an array, not Entity, to debug the SQL syntax issue
-        $db = \Config\Database::connect();
-        $builder = $db->table('users');
 
-        if ($builder->insert($data)) {
+        if ($authModel->registerUser($data, $sellerData)) {
             // Auto login or redirect to login
             return redirect()->to('auth/login')->with('success', 'Inscription réussie ! Connectez-vous.');
         } else {
-            return redirect()->to('auth/register')->withInput()->with('errors', $db->error());
+            return redirect()->to('auth/register')->withInput()->with('errors', $authModel->errors());
         }
     }
 
