@@ -53,22 +53,22 @@
                         </div>
                     </div>
 
-                    <div style="background: white; padding: 30px; border-radius: 12px; border: 1px solid #eee; margin-bottom: 30px;">
+                        <div style="background: white; padding: 30px; border-radius: 12px; border: 1px solid #eee; margin-bottom: 30px;">
                         <h3 style="margin-bottom: 20px; font-size: 1.2rem;">💳 Paiement</h3>
                         
                         <div class="form-group">
-                            <label class="form-label">Numéro de carte</label>
-                            <input type="text" name="card_number" class="form-input" placeholder="0000 0000 0000 0000" maxlength="19" required>
+                            <label class="form-label">Numéro de carte (16 chiffres)</label>
+                            <input type="text" name="card_number" id="card_number" class="form-input" placeholder="0000000000000000" maxlength="16" pattern="\d{16}" title="16 chiffres exactement" required>
                         </div>
                         
                         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
                             <div class="form-group">
                                 <label class="form-label">Expiration (MM/YY)</label>
-                                <input type="text" name="card_expiry" class="form-input" placeholder="MM/YY" maxlength="5" required>
+                                <input type="text" name="card_expiry" id="card_expiry" class="form-input" placeholder="MM/YY" maxlength="5" required>
                             </div>
                             <div class="form-group">
-                                <label class="form-label">CVC</label>
-                                <input type="text" name="card_cvc" class="form-input" placeholder="123" maxlength="3" required>
+                                <label class="form-label">CVC (3 chiffres)</label>
+                                <input type="text" name="card_cvc" id="card_cvc" class="form-input" placeholder="123" maxlength="3" pattern="\d{3}" title="3 chiffres exactement" required>
                             </div>
                         </div>
                     </div>
@@ -95,5 +95,37 @@
         </div>
     </div>
 </main>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const cardInput = document.getElementById('card_number');
+    const expiryInput = document.getElementById('card_expiry');
+    const cvcInput = document.getElementById('card_cvc');
+
+    // Force numeric input only for Card Number and CVC
+    function forceNumeric(e) {
+        e.target.value = e.target.value.replace(/[^0-9]/g, '');
+    }
+
+    cardInput.addEventListener('input', forceNumeric);
+    cvcInput.addEventListener('input', forceNumeric);
+
+    // Auto-format Expiry Date with slash
+    expiryInput.addEventListener('input', function(e) {
+        let input = e.target.value.replace(/\D/g, ''); // Remove non-digits
+        if (input.length > 2) {
+            input = input.substring(0, 2) + '/' + input.substring(2, 4);
+        }
+        e.target.value = input;
+    });
+
+    // Backspace handling for expiry to allow deleting the slash naturally
+    expiryInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Backspace' && this.value.length === 3) {
+            this.value = this.value.substring(0, 2);
+            e.preventDefault();
+        }
+    });
+});
+</script>
 </body>
 </html>

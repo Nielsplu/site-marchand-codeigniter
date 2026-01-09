@@ -52,12 +52,12 @@ class Checkout extends BaseController
 
         // Validation des champs du formulaire
         $rules = [
-            'address' => 'required|min_length[5]',
-            'city'    => 'required|min_length[2]',
-            'zip'     => 'required|min_length[4]',
-            'card_number' => 'required|min_length[16]',
-            'card_expiry' => 'required',
-            'card_cvc'    => 'required|min_length[3]',
+            'address'     => 'required|min_length[5]',
+            'city'        => 'required|min_length[2]',
+            'zip'         => 'required|min_length[4]',
+            'card_number' => 'required|exact_length[16]|numeric',
+            'card_expiry' => 'required|regex_match[/^\d{2}\/\d{2}$/]',
+            'card_cvc'    => 'required|exact_length[3]|numeric',
         ];
 
         if (! $this->validate($rules)) {

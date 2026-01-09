@@ -12,7 +12,7 @@ $routes->set404Override();
 
 //Publique
 $routes->get('/', 'Home::index');
-$routes->get('catalog', 'Home::index'); // Alias pour le catalogue
+
 $routes->group('cart', function($routes) {
     $routes->get('/', 'Cart::index');
     $routes->post('add', 'Cart::add');
