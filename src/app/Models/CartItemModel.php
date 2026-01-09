@@ -18,6 +18,7 @@ class CartItemModel extends Model
         'quantity' => 'required|integer|greater_than[0]',
     ];
 
+    // Ajouter un item ou augmenter la quantité
     public function addItem($cartId, $productId, $quantity)
     {
         $item = $this->where('cart_id', $cartId)
@@ -36,7 +37,7 @@ class CartItemModel extends Model
         }
     }
 
-    // Sets exact quantity
+    // Définir la quantité exacte (supprime si <= 0)
     public function updateQuantity($cartId, $productId, $newQuantity)
     {
         if ($newQuantity <= 0) {
@@ -49,7 +50,7 @@ class CartItemModel extends Model
                     ->update();
     }
 
-    // Removes a product from the cart
+    // Retirer un produit du panier
     public function removeItem($cartId, $productId)
     {
         return $this->where('cart_id', $cartId)
@@ -57,7 +58,7 @@ class CartItemModel extends Model
                     ->delete();
     }
 
-    // Returns the total number of items for the header
+    // Retourne le nombre total d'items (pour le badge)
     public function getTotalItemsCount($cartId): int
     {
         $result = $this->selectSum('quantity')

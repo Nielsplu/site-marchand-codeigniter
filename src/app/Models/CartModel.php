@@ -24,7 +24,7 @@ class CartModel extends Model
     protected $createdField  = 'created_at';
     protected $updatedField  = 'updated_at'; 
 
-    // Get or create active cart for customer
+    // Récupérer le panier actif d'un client (ou en créer un)
     public function getActiveCart(int $customerId)
     {
         $cart = $this->where('customer_id', $customerId)->first();
@@ -40,7 +40,7 @@ class CartModel extends Model
         return $cart;
     }
 
-    // Get cart items
+    // Récupérer les articles du panier avec détails produits
     public function getCartItems($cartId)
     {
         return $this->db->table('cart_items')
@@ -52,7 +52,7 @@ class CartModel extends Model
                         ->getResult(\App\Entities\CartItem::class); 
     }
    
-    // Recalculate total
+    // Recalculer le total du panier
     public function updateTotal(int $cartId)
     {
         $result = $this->db->table('cart_items')
@@ -68,7 +68,7 @@ class CartModel extends Model
     }
 
 
-    // Empty cart
+    // Vider le panier
     public function emptyCart(int $cartId)
     {
         $this->db->table('cart_items')->where('cart_id', $cartId)->delete();

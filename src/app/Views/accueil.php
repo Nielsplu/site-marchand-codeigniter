@@ -27,9 +27,9 @@
         </nav>
 
         <div class="header-actions">
-            <a href="#" class="btn-icon" aria-label="Panier">
+            <a href="<?= base_url('cart') ?>" class="btn-icon" aria-label="Panier">
                 <img src="https://cdn-icons-png.flaticon.com/512/3144/3144456.png" style="width:24px" alt="Panier" />
-                <span class="badge-count">0</span>
+                <?= view_cell('App\Cells\CartBadge::show') ?>
             </a>
 
             <a href="#" class="btn-primary">
@@ -68,22 +68,18 @@
                             $id = $product->id ?? null; 
                         ?>
                         
-                        <article class="card">
-                            <a href="<?= base_url('product/' . $id) ?>" class="card-image-wrapper">
+                        <article class="card" onclick="location.href='<?= base_url('product/' . $id) ?>'" style="cursor: pointer;">
+                            <div class="card-image-wrapper">
                                 <img src="<?= base_url('images/' . esc($product->image)) ?>" 
                                     alt="<?= esc($product->title) ?>" 
                                     class="card-image"
                                     onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1600166898405-da9535204843?q=80&w=400';">
-                            </a>
+                            </div>
                             
                             <div class="card-details">
                                 <div>
-                                    
-                                    
                                     <h3 class="card-title">
-                                        <a href="<?= base_url('product/' . $id) ?>">
-                                            <?= esc($product->title) ?>
-                                        </a>
+                                        <?= esc($product->title) ?>
                                     </h3>
                                     
                                     <p class="card-subtitle"><?= esc($product->short_description) ?></p>
@@ -91,7 +87,11 @@
                                 
                                 <div class="card-footer">
                                     <span class="price"><?= $product->getFormattedPrice() ?></span>
-                                    <a href="<?= base_url('product/' . $id) ?>" class="btn-circle">+</a>
+                                    <form action="<?= base_url('cart/add') ?>" method="post" onclick="event.stopPropagation();">
+                                        <?= csrf_field() ?>
+                                        <input type="hidden" name="product_id" value="<?= $id ?>">
+                                        <button type="submit" class="btn-circle" style="border:none; cursor:pointer; font-family:inherit;" aria-label="Ajouter au panier">+</button>
+                                    </form>
                                 </div>
                             </div>
                         </article>

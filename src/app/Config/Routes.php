@@ -12,7 +12,16 @@ $routes->set404Override();
 
 //Publique
 $routes->get('/', 'Home::index');
-$routes->get('cart', 'Cart::index'); // Route Cart
+$routes->get('catalog', 'Home::index'); // Alias pour le catalogue
+$routes->group('cart', function($routes) {
+    $routes->get('/', 'Cart::index');
+    $routes->post('add', 'Cart::add');
+    $routes->post('update', 'Cart::update');
+    $routes->get('remove/(:num)', 'Cart::remove/$1');
+});
+
+$routes->get('checkout', 'Checkout::index');
+$routes->post('checkout/process', 'Checkout::process');
 
 $routes->group('auth', function ($routes) {
     $routes->get('login', 'Auth::login');

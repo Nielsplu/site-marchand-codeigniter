@@ -314,7 +314,7 @@ header {
 .add-to-cart-block { display: flex; gap: 20px; margin-top: 40px; }
 .qty-input { width: 80px; text-align: center; border: 1px solid var(--border); border-radius: 50px; font-weight: 700; font-size: 1.2rem; background: white; }
 
-.cart-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 60px; margin-bottom: 100px; }
+.cart-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 60px; margin-bottom: 100px; align-items: start; }
 .cart-items { border: none; border-radius: var(--radius); padding: 0; background: transparent; }
 .cart-item { 
     display: flex; gap: 24px; padding: 24px; 
@@ -329,6 +329,8 @@ header {
     background: white; padding: 40px; border-radius: var(--radius); 
     border: 1px solid var(--border); position: sticky; top: 120px; 
     box-shadow: var(--shadow-lg); 
+    height: auto !important; 
+    align-self: start !important;
 }
 
 .dashboard-container { display: grid; grid-template-columns: 280px 1fr; gap: 60px; margin-bottom: 100px; }
