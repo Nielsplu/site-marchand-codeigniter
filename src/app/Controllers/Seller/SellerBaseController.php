@@ -3,43 +3,59 @@
 namespace App\Controllers\Seller;
 
 use App\Controllers\BaseController;
+use CodeIgniter\HTTP\RequestInterface;
+use CodeIgniter\HTTP\ResponseInterface;
+use Psr\Log\LoggerInterface;
+
 use App\Models\CategoryModel;
 use App\Models\OrderItemModel;
 use App\Models\ProductModel;
 use App\Models\ProductPhotoModel;
 use App\Models\ReviewModel;
 use App\Models\SellerModel;
-use CodeIgniter\HTTP\RequestInterface;
-use CodeIgniter\HTTP\ResponseInterface;
-use Psr\Log\LoggerInterface;
+use App\Models\OrderModel; 
 
 
 class SellerBaseController extends BaseController
 {
-    protected $productModel;
-    protected $orderItemModel;
-    protected $reviewModel;
-    protected $photoModel;
-    protected $categoryModel;
-    protected $sellerModel;
+    // Modèles communs pour les contrôleurs vendeur
+    private array $loadedModels = [];
 
-    // Initialisation des modèles communs aux controleurs vendeur
     public function initController(RequestInterface $request, ResponseInterface $response, LoggerInterface $logger)
     {
         parent::initController($request, $response, $logger);
-
-        // on charge tout les models ici pour pas avoir a le faire a chaque fois
-        $this->productModel   = new ProductModel();
-        $this->orderItemModel = new OrderItemModel();
-        $this->reviewModel    = new ReviewModel();
-        $this->photoModel     = new ProductPhotoModel(); 
-        $this->categoryModel  = new CategoryModel();
-        $this->sellerModel    = new SellerModel();
     }
 
-    //Fonction a changer lors de la gestion des connexion vendeur 
+    // Chargement dynamique des modèles
+    public function __get($name)
+    {
+        if (isset($this->loadedModels[$name])) {
+            return $this->loadedModels[$name];
+        }
+
+        $modelMap = [
+            'productModel'   => ProductModel::class,
+            'orderItemModel' => OrderItemModel::class,
+            'reviewModel'    => ReviewModel::class,
+            'photoModel'     => ProductPhotoModel::class,
+            'categoryModel'  => CategoryModel::class,
+            'sellerModel'    => SellerModel::class,
+            'orderModel'     => OrderModel::class, 
+        ];
+
+        if (array_key_exists($name, $modelMap)) {
+            $class = $modelMap[$name];
+            $this->loadedModels[$name] = new $class();
+            return $this->loadedModels[$name];
+        }
+
+        return null;
+    }
+
+    // Récupère l'ID du vendeur actuellement connecté
     protected function getSellerId(): int
     {
+        // Système de simulation pour le DEV 
         if ($newId = $this->request->getGet('seller_id')) {
             session()->set('simulated_seller_id', (int)$newId);
         }
@@ -47,16 +63,14 @@ class SellerBaseController extends BaseController
         return (int)(session()->get('simulated_seller_id') ?? 1);
     }
  
-    //renvoi une erreur propre soit en json si c du ajax soit en redirigean
+    // Réponse d'erreur adaptée au contexte (AJAX ou redirection)
     protected function responseOrFail($message, $code = 400, $isValidation = false)
     {
-        // Réponse AJAX
          if ($this->request->isAJAX()) {
              $data = $isValidation ? ['errors' => $message] : ['error' => $message];
              return $this->response->setJSON($data)->setStatusCode($code);
          }
          
-         // transforme le tableau d'erreur en string pour l'affichage
          $msgString = is_array($message) ? implode(', ', $message) : $message;
          return redirect()->back()->with('error', $msgString);
     }

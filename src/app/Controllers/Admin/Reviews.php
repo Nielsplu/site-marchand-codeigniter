@@ -23,11 +23,15 @@ class Reviews extends AdminBaseController
     // Change le statut d'un avis (publié ou refusé)
     public function changeStatus($id, $newStatus)
     {
-        if (!in_array($newStatus, [REVIEW_PUBLISHED, REVIEW_REFUSED])) {
+        $newStatus = strtoupper($newStatus);
+        $allowedStatuses = ['PUBLISHED', 'REFUSED'];
+
+        if (!in_array($newStatus, $allowedStatuses)) {
             return redirect()->back()->with('error', 'Statut invalide.');
         }
 
         $this->reviewModel->moderateReview($id, $newStatus);
+        
         return redirect()->back()->with('success', 'Statut mis à jour.');
     }
 

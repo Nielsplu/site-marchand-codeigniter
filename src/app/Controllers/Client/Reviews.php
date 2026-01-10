@@ -2,15 +2,16 @@
 
 namespace App\Controllers\Client;
 
-use App\Models\ProductModel; // Import spécifique pour ce contrôleur
+use App\Models\ProductModel; 
+use Exception;
 
 class Reviews extends ClientBaseController
 {
+    // Liste des avis
     public function index()
     {
         $userId = $this->getUserId();
 
-        // reviewModel est chargé magiquement
         $reviews = $this->reviewModel->getPaginatedReviewsForUser($userId, 8);
 
         $data = array_merge($this->clientData, [
@@ -21,28 +22,25 @@ class Reviews extends ClientBaseController
         return view('client/reviews/index', $data);
     }
 
+    // Formulaire
     public function create($productId = null)
     {
         if (empty($productId)) {
             return redirect()->back()->with('error', 'Produit non spécifié.');
         }
 
-        if (!$this->hasPurchasedProduct($productId)) {
+        if (!$this->orderItemModel->hasUserPurchasedProduct($this->getUserId(), $productId)) {
             return redirect()->to('client/orders')->with('error', 'Vous devez avoir acheté et reçu ce produit pour laisser un avis.');
         }
 
-        // On instancie ProductModel ici car il n'est pas dans le BaseController (et c'est très bien comme ça)
-        $productModel = new ProductModel();
-        $product = $productModel->find($productId);
+        
+        $product = $this->productModel->find($productId);
 
         if (!$product) {
             return redirect()->to('client/orders')->with('error', 'Produit introuvable.');
         }
 
-        $existingReview = $this->reviewModel
-            ->where('customer_id', $this->getUserId())
-            ->where('product_id', $productId)
-            ->first();
+        $existingReview = $this->reviewModel->getReviewForProductByUser($this->getUserId(), $productId);
 
         $data = $this->clientData; 
         $data['product'] = $product;
@@ -52,6 +50,7 @@ class Reviews extends ClientBaseController
         return view('client/reviews/create', $data);
     }
 
+    // Traitement
     public function store()
     {
         $rules = [
@@ -66,7 +65,8 @@ class Reviews extends ClientBaseController
 
         $productId = $this->request->getPost('product_id');
 
-        if (!$this->hasPurchasedProduct($productId)) {
+        // CORRECTION ICI AUSSI
+        if (!$this->orderItemModel->hasUserPurchasedProduct($this->getUserId(), $productId)) {
             return redirect()->back()->with('error', 'Action non autorisée. Vous n\'avez pas commandé ce produit.');
         }
 
@@ -98,24 +98,7 @@ class Reviews extends ClientBaseController
                 $errors = $this->reviewModel->errors();
                 return redirect()->back()->withInput()->with('error', 'Erreur sauvegarde: ' . implode(', ', $errors));
             }
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             return redirect()->back()->withInput()->with('error', 'Erreur système: ' . $e->getMessage());
         }
-    }
-
-    private function hasPurchasedProduct($productId): bool
-    {
-        $allowedStatuses = ['PAID', 'PREPARING', 'SHIPPED', 'DELIVERED'];
-        
-        // orderItemModel est chargé magiquement
-        $purchase = $this->orderItemModel
-            ->select('order_items.id')
-            ->join('orders', 'orders.id = order_items.order_id')
-            ->where('orders.customer_id', $this->getUserId())
-            ->where('order_items.product_id', $productId)
-            ->whereIn('orders.status', $allowedStatuses)
-            ->first();
-
-        return !empty($purchase);
-    }
-}
+    }}

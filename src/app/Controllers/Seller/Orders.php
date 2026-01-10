@@ -98,14 +98,14 @@ class Orders extends SellerBaseController
             return redirect()->back()->with('error', 'Action non autorisée.');
         }
         
-        $orderModel = new \App\Models\OrderModel();
+        // Utilisation du modèle via lazy loading
+        $currentOrder = $this->orderModel->find($id);
         
-        $currentOrder = $orderModel->find($id);
         if (in_array($currentOrder->status, ['CANCELLED', 'REFUNDED'])) {
              return redirect()->back()->with('error', 'Impossible de modifier une commande annulée.');
         }
 
-        $orderModel->update($id, ['status' => $newStatus]);
+        $this->orderModel->update($id, ['status' => $newStatus]);
         
         return redirect()->back()->with('message', "Statut mis à jour : " . $allowedStatuses[$newStatus]);
     }

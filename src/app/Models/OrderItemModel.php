@@ -162,4 +162,18 @@ class OrderItemModel extends Model
                     ->where('order_id', $orderId)
                     ->paginate($perPage);
     }
+
+    public function hasUserPurchasedProduct(int $userId, int $productId): bool
+    {
+        $allowedStatuses = ['PAID', 'PREPARING', 'SHIPPED', 'DELIVERED'];
+
+        $count = $this->select('order_items.id')
+                    ->join('orders', 'orders.id = order_items.order_id')
+                    ->where('orders.customer_id', $userId)
+                    ->where('order_items.product_id', $productId)
+                    ->whereIn('orders.status', $allowedStatuses)
+                    ->countAllResults();
+
+        return $count > 0;
+    }
 }

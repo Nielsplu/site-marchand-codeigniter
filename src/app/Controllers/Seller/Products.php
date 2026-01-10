@@ -13,6 +13,7 @@ use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 use Psr\Log\LoggerInterface;
 use Exception;
+use CodeIgniter\Database\Exceptions\DataException;
 
 class Products extends SellerBaseController
 {
@@ -133,17 +134,13 @@ class Products extends SellerBaseController
         if (!$product) {
             return redirect()->back()->with('error', 'Action non autorisée.');
         }
-
-        // --- GESTION DES PHOTOS VIA FAÇADE ---
-        // La Façade simplifie toute la logique complexe de gestion des fichiers
-        // (validation, comptage, upload, redimensionnement, DB)
         
         $this->imageManager->cleanupMissingFiles($productId);
         $currentPhotoCount = $this->imageManager->countPhotos($productId);
         
         $files = $this->request->getFileMultiple('photos');
         
-        // Pré-calcul pour la règle "Max 10 images" (aligné avec la Façade)
+        // Valide les fichiers uploadés 
         $validFiles = [];
         if ($files) {
             foreach($files as $f) {
@@ -154,7 +151,7 @@ class Products extends SellerBaseController
         }
         $newPhotoCount = count($validFiles);
 
-        // Règle 1 : Au moins une image (si on a tout supprimé et qu'on n'en rajoute pas)
+        //Au moins une image
         if ($currentPhotoCount === 0 && $newPhotoCount === 0) {
             return redirect()->back()->withInput()->with('error', 'Le produit doit obligatoirement avoir au moins une photo.');
         }
@@ -167,7 +164,6 @@ class Products extends SellerBaseController
         
         $filesUploaded = !empty($photoResult['uploaded']);
         
-        // --- GESTION TEXTE ---
         $product->fill($this->request->getPost());
         $textChanged = $product->hasChanged();
 
@@ -178,8 +174,7 @@ class Products extends SellerBaseController
              return redirect()->to("seller/products/$productId/edit")->with('message', 'Aucune modification nécessaire.');
         }
 
-        // Si ajout de photos sur produit validé -> repasse en pending (sauf si admin a désactivé ça, mais ici c'est la règle par défaut)
-        // L'utilisateur a demandé que la SUPPRESSION ne remette pas en attente. L'AJOUT devrait probablement le faire (car nouvelle image potentiellement inappropriée).
+        // Si des fichiers ont été uploadés et que le produit était validé ou refusé, repasse en attente
         if ($filesUploaded && in_array($product->product_status, [STATUS_APPROVED, STATUS_REFUSED])) {
             $product->product_status = STATUS_PENDING;
             $product->refusal_reason = null;
@@ -191,7 +186,6 @@ class Products extends SellerBaseController
                 if ($textChanged) $msgs[] = 'Informations mises à jour.';
                 if ($filesUploaded) $msgs[] = count($photoResult['uploaded']) . ' photo(s) ajoutée(s).';
                 
-                // Si erreurs uploads partiels
                 if (!empty($photoResult['errors'])) {
                      session()->setFlashdata('error', implode('<br>', $photoResult['errors']));
                 }
@@ -203,8 +197,7 @@ class Products extends SellerBaseController
                 
                 return redirect()->to("seller/products/$productId/edit")->with('message', $msgStr);
             }
-        } catch (\CodeIgniter\Database\Exceptions\DataException $e) {
-            // Gère le cas où seul l'upload a eu lieu (save() lance exception si pas de chgt entité)
+        } catch (DataException $e) {
             if ($filesUploaded) {
                  return redirect()->to("seller/products/$productId/edit")->with('message', count($photoResult['uploaded']) . ' photo(s) ajoutée(s).');
             }
@@ -257,7 +250,6 @@ class Products extends SellerBaseController
              return $this->responseOrFail('Accès interdit : ce n\'est pas votre produit.', 403);
         }
 
-        // VERIFICATION : Empêcher la suppression de la dernière photo
         $count = $this->photoModel->where('product_id', $product->id)->countAllResults();
         if ($count <= 1) {
             if ($this->request->isAJAX()) {
@@ -268,9 +260,7 @@ class Products extends SellerBaseController
 
         $this->imageManager->deletePhoto($photo);
         
-        // Note: Suppression de la logique de reset de statut (demande utilisateur).
-        // Le produit reste validé même si on supprime une photo (sauf s'il n'en a plus, mais bloqué ci-dessus).
-
+        // Réponse AJAX ou redirection
         if ($this->request->isAJAX()) {
             return $this->response->setJSON(['success' => true, 'id' => $photoId]);
         }
@@ -278,11 +268,6 @@ class Products extends SellerBaseController
         return redirect()->to("seller/products/" . $photo['product_id'] . "/edit")->with('message', 'Photo supprimée.');
     }
 
-    // reset toutes les photos
-    public function resetPhotos($productId)
-    {
-        // Action désactivée car on doit garder une photo
-        return redirect()->back()->with('error', "Action impossible : le produit doit conserver au moins une photo.");
-    }
 
 }
+

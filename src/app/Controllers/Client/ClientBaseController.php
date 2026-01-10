@@ -12,6 +12,7 @@ use App\Models\UserModel;
 use App\Models\AddressModel;
 use App\Models\ReviewModel;
 use App\Models\CustomerModel;
+use App\Models\ProductModel;
 Use RuntimeException;
 
 class ClientBaseController extends BaseController
@@ -42,6 +43,7 @@ class ClientBaseController extends BaseController
             'addressModel'   => AddressModel::class,
             'reviewModel'    => ReviewModel::class,
             'userModel'      => UserModel::class,
+            'productModel'   => ProductModel::class,
         ];
 
         // Si le modèle demandé est dans la map, on l'instancie
@@ -58,7 +60,8 @@ class ClientBaseController extends BaseController
     protected function getUserId(): int
     {
         if (!session()->has('user_id')) {
-            if (getenv('CI_ENVIRONMENT') === 'development') return 10;
+            if (getenv('CI_ENVIRONMENT') === 'development') 
+                return 10;
             
             throw new RuntimeException('Utilisateur non identifié.');
         }

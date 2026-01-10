@@ -227,10 +227,14 @@ class ReviewModel extends Model
         return $this->select('reviews.*, products.title as product_name, products.deleted_at as product_deleted_at')
                     ->join('products', 'products.id = reviews.product_id', 'left')
                     ->where('reviews.customer_id', $userId) 
-                    // Use created_at if published_at is problematic for pending reviews, 
-                    // but typically published_at = created_at in timestamps mode.
-                    // However, we must ensure we get the latest ones.
                     ->orderBy('reviews.id', 'DESC') 
                     ->paginate($perPage);
+    }
+
+    public function getReviewForProductByUser(int $userId, int $productId)
+    {
+        return $this->where('customer_id', $userId)
+                    ->where('product_id', $productId)
+                    ->first();
     }
 }

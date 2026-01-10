@@ -2,10 +2,11 @@
 
 namespace App\Controllers\Client;
 
-use App\Entities\Customer; // Import nécessaire pour new Customer()
+use App\Entities\Customer; 
 
 class Profile extends ClientBaseController
 {
+    // Affichage du profil client
     public function index()
     {
         $userId = $this->getUserId();
@@ -17,11 +18,12 @@ class Profile extends ClientBaseController
         return view('client/profile/index', $data);
     }
 
+    // Mise à jour du profil
     public function update()
     {
         $userId   = $this->getUserId();
         
-        // Chargement magique de userModel et customerModel
+        // Chargement  de userModel et customerModel
         $user     = $this->userModel->find($userId);
         $customer = $this->customerModel->find($userId);
 
@@ -29,11 +31,9 @@ class Profile extends ClientBaseController
             return redirect()->back()->with('error', 'Utilisateur introuvable.');
         }
 
-        // --- Mise à jour User (Table users) ---
         $userInput = $this->request->getPost(['firstname', 'lastname']);
         $user->fill($userInput);
 
-        // --- Mise à jour Customer (Table customers) ---
         if (!$customer) {
             $customer = new Customer();
             $customer->user_id = $userId;
@@ -45,7 +45,7 @@ class Profile extends ClientBaseController
         $customerInput['phone'] = empty($customerInput['phone']) ? null : $customerInput['phone'];
         $customerInput['birth_date'] = empty($customerInput['birth_date']) ? null : $customerInput['birth_date'];
 
-        // Évite de marquer comme "changé" si la date est identique (gestion format objet vs string)
+        // Évite de marquer comme "changé" si la date est identique
         if ($customer->birth_date && $customerInput['birth_date'] === $customer->birth_date->format('Y-m-d')) {
              unset($customerInput['birth_date']);
         }
@@ -57,7 +57,7 @@ class Profile extends ClientBaseController
              return redirect()->back()->with('message', 'Aucune modification détectée.');
         }
 
-        // Sauvegarde séquentielle
+        // Sauvegarde
         $successUser = true;
         if ($user->hasChanged()) {
             $successUser = $this->userModel->save($user);

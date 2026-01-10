@@ -1,11 +1,12 @@
 <?php
 
 namespace App\Controllers\Admin;
-Use Exception;
+
+use Exception;
 
 class Products extends AdminBaseController
 {
-    // Affiche la modération des produits
+    // Affichage de la liste des produits en attente de modération
     public function index()
     {
         $data = array_merge($this->adminData, [
@@ -19,20 +20,22 @@ class Products extends AdminBaseController
         return view('admin/products/index', $data);
     }
 
-    // Approuve un produit en attente
+    // Approuver un produit
     public function approve($id)
     {
         if (!$this->productModel->find($id)) {
             return redirect()->back()->with('error', 'Produit introuvable.');
         }
+        
         $this->productModel->validateProduct($id);
+        
         return redirect()->to('admin/products')->with('success', "Produit validé et mis en ligne.");
     }
 
-    // Refuse un produit en attente avec une raison
+    // Rejeter un produit avec une raison
     public function reject($id)
     {
-        $reason = trim((string)$this->request->getVar('reason'));
+        $reason = trim((string)$this->request->getPost('reason'));
 
         if (!$this->productModel->find($id)) {
             return redirect()->back()->with('error', 'Produit introuvable.');
@@ -50,7 +53,7 @@ class Products extends AdminBaseController
         }
     }
 
-    // Supprime un produit
+    // Suppression d'un produit
     public function delete($id)
     {
         if ($this->productModel->find($id)) {

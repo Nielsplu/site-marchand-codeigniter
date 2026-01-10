@@ -2,11 +2,12 @@
 
 namespace App\Controllers\Admin;
 
-use App\Entities\Category;
+use App\Entities\Category; 
+use Exception;
 
 class Categories extends AdminBaseController
 {
-    // Affiche la liste des catégories
+    // Affichage de la liste des catégories
     public function index()
     {
         $data = array_merge($this->adminData, [
@@ -18,7 +19,7 @@ class Categories extends AdminBaseController
         return view('admin/categories/index', $data);
     }
 
-    // Affiche le formulaire de création d'une nouvelle catégorie
+    // Formulaire de création d'une nouvelle catégorie
     public function new()
     {
         $data = array_merge($this->adminData, [
@@ -29,7 +30,22 @@ class Categories extends AdminBaseController
         return view('admin/categories/form', $data);
     }
 
-    // Édite une catégorie existante
+    // Traitement de la création
+    public function create()
+    {
+        $data = [
+            'name'        => $this->request->getPost('name'),
+            'description' => $this->request->getPost('description'),
+        ];
+
+        if ($this->categoryModel->save($data)) {
+            return redirect()->to('admin/categories')->with('success', 'Catégorie créée avec succès.');
+        } 
+        
+        return redirect()->back()->withInput()->with('errors', $this->categoryModel->errors());
+    }
+
+    // Formulaire d'édition d'une catégorie
     public function edit($id)
     {
         $category = $this->categoryModel->find($id);
@@ -46,22 +62,7 @@ class Categories extends AdminBaseController
         return view('admin/categories/form', $data);
     }
 
-    // Crée une nouvelle catégorie
-    public function create()
-    {
-        $data = [
-            'name'        => $this->request->getPost('name'),
-            'description' => $this->request->getPost('description'),
-        ];
-
-        if ($this->categoryModel->save($data)) {
-            return redirect()->to('admin/categories')->with('success', 'Catégorie créée avec succès.');
-        } else {
-            return redirect()->back()->withInput()->with('errors', $this->categoryModel->errors());
-        }
-    }
-
-    // Met à jour une catégorie existante
+    // Traitement de la mise à jour
     public function update($id = null)
     {
         $data = [
@@ -72,12 +73,12 @@ class Categories extends AdminBaseController
 
         if ($this->categoryModel->save($data)) {
             return redirect()->to('admin/categories')->with('success', 'Catégorie mise à jour.');
-        } else {
-            return redirect()->back()->withInput()->with('errors', $this->categoryModel->errors());
-        }
+        } 
+        
+        return redirect()->back()->withInput()->with('errors', $this->categoryModel->errors());
     }
 
-    // Supprime une catégorie
+    // Suppression d'une catégorie
     public function delete($id)
     {
         if ($this->categoryModel->find($id)) {
@@ -89,20 +90,5 @@ class Categories extends AdminBaseController
             }
         }
         return redirect()->back()->with('error', 'Catégorie introuvable.');
-    }
-
-    // Affiche les détails d'une catégorie
-    public function show($id = null)
-    {
-        $category = $this->categoryModel->find($id);
-
-        if (!$category) {
-            return redirect()->to('admin/categories')->with('error', 'Catégorie non trouvée.');
-        }
-
-        return view('Admin/Categories/show', [
-            'title' => "Catégorie : {$category->name}",
-            'category' => $category
-        ]);
     }
 }

@@ -10,8 +10,8 @@ class CustomerModel extends Model
     protected $table            = 'customers';
     protected $primaryKey       = 'user_id';
     protected $returnType       = Customer::class;
-    
-    protected $useAutoIncrement = false; 
+
+    protected $useAutoIncrement = false;
 
     protected $allowedFields    = ['user_id', 'phone', 'birth_date'];
 
@@ -31,8 +31,8 @@ class CustomerModel extends Model
     public function getFullProfile(int $id)
     {
         return $this->select('customers.*, users.lastname, users.firstname, users.email, users.created_at')
-                    ->join('users', 'users.id = customers.user_id')
-                    ->find($id);
+            ->join('users', 'users.id = customers.user_id')
+            ->find($id);
     }
 
 
@@ -40,10 +40,9 @@ class CustomerModel extends Model
     public function getLatestRegistered(int $limit = 5)
     {
         return $this->select('customers.*, users.lastname, users.firstname, users.created_at')
-                    ->join('users', 'users.id = customers.user_id')
-                    ->orderBy('users.created_at', 'DESC')
-                    ->limit($limit)
-                    ->findAll();
+            ->join('users', 'users.id = customers.user_id')
+            ->orderBy('users.created_at', 'DESC')
+            ->limit($limit)
+            ->findAll();
     }
-
 }
