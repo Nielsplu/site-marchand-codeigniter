@@ -220,6 +220,14 @@ class ProductModel extends Model
                         ->join('categories', 'categories.id = products.category_id')
                         ->where('products.product_status', STATUS_APPROVED);
 
+        // Filter by search term
+        if (!empty($filters['search'])) {
+            $builder->groupStart()
+                    ->like('products.title', $filters['search'])
+                    ->orLike('products.short_description', $filters['search'])
+                    ->groupEnd();
+        }
+
         // Filter by categories
         if (!empty($filters['categories']) && is_array($filters['categories'])) {
             $builder->groupStart();
@@ -288,5 +296,20 @@ class ProductModel extends Model
                     ->orderBy('RAND()')
                     ->limit($limit)
                     ->find();
+    }
+
+    /**
+     * Get unique materials from approved products
+     */
+    public function getUniqueMaterials()
+    {
+        $query = $this->builder()
+                      ->select('DISTINCT(material) as name')
+                      ->where('product_status', STATUS_APPROVED)
+                      ->where('material !=', '')
+                      ->orderBy('material', 'ASC')
+                      ->get();
+                      
+        return $query->getResult();
     }
 }

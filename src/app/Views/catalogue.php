@@ -80,18 +80,16 @@
                     <span class="text-xs">▼</span>
                 </div>
                 <div class="flex flex-col gap-3">
-                    <label class="flex items-center gap-3 text-sm cursor-pointer hover:text-accent transition-colors">
-                        <input type="checkbox" name="cat[]" value="oriental" class="w-4 h-4 accent-primary" 
-                            <?= in_array('oriental', $selectedCategories ?? []) ? 'checked' : '' ?> onchange="this.form.submit()"> Tapis Orientaux
-                    </label>
-                    <label class="flex items-center gap-3 text-sm cursor-pointer hover:text-accent transition-colors">
-                        <input type="checkbox" name="cat[]" value="moderne" class="w-4 h-4 accent-primary" 
-                            <?= in_array('moderne', $selectedCategories ?? []) ? 'checked' : '' ?> onchange="this.form.submit()"> Tapis Modernes
-                    </label>
-                    <label class="flex items-center gap-3 text-sm cursor-pointer hover:text-accent transition-colors">
-                        <input type="checkbox" name="cat[]" value="berbere" class="w-4 h-4 accent-primary" 
-                            <?= in_array('berbere', $selectedCategories ?? []) ? 'checked' : '' ?> onchange="this.form.submit()"> Tapis Berbères
-                    </label>
+                    <?php if (!empty($categories)): ?>
+                        <?php foreach ($categories as $category): ?>
+                            <label class="flex items-center gap-3 text-sm cursor-pointer hover:text-accent transition-colors">
+                                <input type="checkbox" name="cat[]" value="<?= esc($category->name) ?>" class="w-4 h-4 accent-primary" 
+                                    <?= in_array($category->name, $selectedCategories ?? []) ? 'checked' : '' ?> onchange="this.form.submit()"> <?= esc($category->name) ?>
+                            </label>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <p class="text-sm text-text-muted">Aucune catégorie disponible</p>
+                    <?php endif; ?>
                 </div>
             </div>
 
@@ -102,18 +100,16 @@
                     <span class="text-xs">▼</span>
                 </div>
                 <div class="flex flex-col gap-3">
-                    <label class="flex items-center gap-3 text-sm cursor-pointer hover:text-accent transition-colors">
-                        <input type="checkbox" name="mat[]" value="laine" class="w-4 h-4 accent-primary"
-                             <?= in_array('laine', $selectedMaterials ?? []) ? 'checked' : '' ?> onchange="this.form.submit()"> Laine
-                    </label>
-                    <label class="flex items-center gap-3 text-sm cursor-pointer hover:text-accent transition-colors">
-                        <input type="checkbox" name="mat[]" value="coton" class="w-4 h-4 accent-primary"
-                             <?= in_array('coton', $selectedMaterials ?? []) ? 'checked' : '' ?> onchange="this.form.submit()"> Coton
-                    </label>
-                    <label class="flex items-center gap-3 text-sm cursor-pointer hover:text-accent transition-colors">
-                        <input type="checkbox" name="mat[]" value="jute" class="w-4 h-4 accent-primary"
-                             <?= in_array('jute', $selectedMaterials ?? []) ? 'checked' : '' ?> onchange="this.form.submit()"> Jute
-                    </label>
+                    <?php if (!empty($materials)): ?>
+                        <?php foreach ($materials as $material): ?>
+                            <label class="flex items-center gap-3 text-sm cursor-pointer hover:text-accent transition-colors">
+                                <input type="checkbox" name="mat[]" value="<?= esc($material->name) ?>" class="w-4 h-4 accent-primary" 
+                                    <?= in_array($material->name, $selectedMaterials ?? []) ? 'checked' : '' ?> onchange="this.form.submit()"> <?= esc($material->name) ?>
+                            </label>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <p class="text-sm text-text-muted">Aucune matière disponible</p>
+                    <?php endif; ?>
                 </div>
             </div>
 
@@ -140,6 +136,20 @@
 
         <!-- Product Listing Area -->
         <section>
+            <!-- Search Bar -->
+            <div class="mb-8">
+                <div class="relative max-w-xl">
+                    <input type="text" name="search" value="<?= esc($searchTerm ?? '') ?>" 
+                           placeholder="Rechercher un modèle, une matière..." 
+                           class="w-full border border-border-light rounded-full pl-5 pr-12 py-3 focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all shadow-sm">
+                    <button type="submit" class="absolute right-4 top-1/2 -translate-y-1/2 text-muted hover:text-accent transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
             <!-- Results Top Header -->
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 pb-4 border-b border-border-light">
                 <div>
