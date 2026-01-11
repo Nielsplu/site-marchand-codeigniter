@@ -215,9 +215,10 @@ class ProductModel extends Model
      */
     public function filterProducts(array $filters = [], int $perPage = 12)
     {
-        $builder = $this->select('products.*, product_photos.file_name as image, categories.name as category_name')
+        $builder = $this->select('products.*, product_photos.file_name as image, categories.name as category_name, sellers.shop_name as seller_name')
                         ->join('product_photos', 'product_photos.product_id = products.id AND product_photos.display_order = 1', 'left')
                         ->join('categories', 'categories.id = products.category_id')
+                        ->join('sellers', 'sellers.user_id = products.seller_id')
                         ->where('products.product_status', STATUS_APPROVED);
 
         // Filter by search term
@@ -245,9 +246,52 @@ class ProductModel extends Model
             }
             $builder->groupEnd();
         }
+        
+        // Filter by precise dimensions (Length/Width intervals cross-check)
+        // Check if any dimension filter is set
+        $w_min = isset($filters['width_min']) && $filters['width_min'] !== '' ? (int)$filters['width_min'] : null;
+        $w_max = isset($filters['width_max']) && $filters['width_max'] !== '' ? (int)$filters['width_max'] : null;
+        $l_min = isset($filters['length_min']) && $filters['length_min'] !== '' ? (int)$filters['length_min'] : null;
+        $l_max = isset($filters['length_max']) && $filters['length_max'] !== '' ? (int)$filters['length_max'] : null;
 
-        // Filter by max price
-        if (!empty($filters['price_max'])) {
+        if ($w_min !== null || $w_max !== null || $l_min !== null || $l_max !== null) {
+             // Defaults if not set (using extreme bounds to simulate "no limit" if one side is missing)
+             $w_min = $w_min ?? 0;
+             $w_max = $w_max ?? 99999;
+             $l_min = $l_min ?? 0;
+             $l_max = $l_max ?? 99999;
+
+             // Extract parts logic
+             $d1 = "CAST(SUBSTRING_INDEX(products.dimensions, 'x', 1) AS UNSIGNED)";
+             $d2 = "CAST(SUBSTRING_INDEX(products.dimensions, 'x', -1) AS UNSIGNED)";
+
+             // (D1 in [w_min, w_max] AND D2 in [l_min, l_max]) OR (D1 in [l_min, l_max] AND D2 in [w_min, w_max])
+             $builder->groupStart()
+                ->groupStart()
+                    ->where("$d1 >=", $w_min)->where("$d1 <=", $w_max)
+                    ->where("$d2 >=", $l_min)->where("$d2 <=", $l_max)
+                ->groupEnd()
+                ->orGroupStart()
+                    ->where("$d1 >=", $l_min)->where("$d1 <=", $l_max)
+                    ->where("$d2 >=", $w_min)->where("$d2 <=", $w_max)
+                ->groupEnd()
+             ->groupEnd();
+        }
+
+        // Filter by sellers
+        if (!empty($filters['sellers']) && is_array($filters['sellers'])) {
+            $builder->groupStart();
+            foreach ($filters['sellers'] as $seller) {
+                $builder->orLike('sellers.shop_name', $seller);
+            }
+            $builder->groupEnd();
+        }
+
+        // Filter by price range
+        if (isset($filters['price_min']) && $filters['price_min'] !== '') {
+            $builder->where('products.price >=', $filters['price_min']);
+        }
+        if (isset($filters['price_max']) && $filters['price_max'] !== '') {
             $builder->where('products.price <=', $filters['price_max']);
         }
 
@@ -310,6 +354,43 @@ class ProductModel extends Model
                       ->orderBy('material', 'ASC')
                       ->get();
                       
+        return $query->getResult();
+    }
+
+    /**
+     * Get min and max dimensions (width)
+     */
+    public function getDimensionBounds()
+    {
+        // Optimization: Cache result for 1 hour
+        if ($cached = cache('dim_bounds')) {
+            return $cached;
+        }
+
+        $d1 = "CAST(SUBSTRING_INDEX(dimensions, 'x', 1) AS UNSIGNED)";
+        $d2 = "CAST(SUBSTRING_INDEX(dimensions, 'x', -1) AS UNSIGNED)";
+        
+        $result = $this->select("MIN(LEAST($d1, $d2)) as min, MAX(GREATEST($d1, $d2)) as max")
+                    ->where('product_status', STATUS_APPROVED)
+                    ->where('dimensions !=', '')
+                    ->like('dimensions', 'x')
+                    ->first();
+        
+        cache()->save('dim_bounds', $result, 3600);
+        return $result;
+    }
+
+    /**
+     * Get active sellers relative to products
+     */
+    public function getActiveSellers() 
+    {
+        $query = $this->builder()
+                    ->select('DISTINCT(sellers.shop_name) as name')
+                    ->join('sellers', 'sellers.user_id = products.seller_id')
+                    ->where('product_status', STATUS_APPROVED)
+                    ->orderBy('sellers.shop_name', 'ASC')
+                    ->get();
         return $query->getResult();
     }
 }
