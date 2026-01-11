@@ -75,10 +75,10 @@
 
             <!-- Catégories -->
             <div class="border-b border-border-light py-6">
-                <div class="flex justify-between items-center mb-4 cursor-pointer">
+                <button type="button" class="w-full flex justify-between items-center mb-4 cursor-pointer focus:outline-none group" onclick="toggleFilter(this)">
                     <span class="font-semibold text-[15px]">Catégories</span>
-                    <span class="text-xs">▼</span>
-                </div>
+                    <span class="text-xs transition-transform duration-200">▼</span>
+                </button>
                 <div class="flex flex-col gap-3">
                     <?php if (!empty($categories)): ?>
                         <?php foreach ($categories as $category): ?>
@@ -95,10 +95,10 @@
 
             <!-- Matière -->
             <div class="border-b border-border-light py-6">
-                <div class="flex justify-between items-center mb-4 cursor-pointer">
+                <button type="button" class="w-full flex justify-between items-center mb-4 cursor-pointer focus:outline-none group" onclick="toggleFilter(this)">
                     <span class="font-semibold text-[15px]">Matière</span>
-                    <span class="text-xs">▼</span>
-                </div>
+                    <span class="text-xs transition-transform duration-200">▼</span>
+                </button>
                 <div class="flex flex-col gap-3">
                     <?php if (!empty($materials)): ?>
                         <?php foreach ($materials as $material): ?>
@@ -115,10 +115,10 @@
 
             <!-- Prix -->
             <div class="py-6">
-                <div class="flex justify-between items-center mb-4 cursor-pointer">
+                <button type="button" class="w-full flex justify-between items-center mb-4 cursor-pointer focus:outline-none group" onclick="toggleFilter(this)">
                     <span class="font-semibold text-[15px]">Budget max</span>
-                    <span class="text-xs">▼</span>
-                </div>
+                    <span class="text-xs transition-transform duration-200">▼</span>
+                </button>
                 <div class="px-1">
                     <input type="range" name="price_max" min="0" max="2000" step="50" value="<?= $selectedPriceMax ?? 2000 ?>" 
                            class="w-full accent-accent h-1.5 bg-gray-200 rounded-lg cursor-pointer" onchange="this.form.submit()">
@@ -284,6 +284,20 @@
         </div>
     </footer>
 
+    <script>
+        function toggleFilter(btn) {
+            const content = btn.nextElementSibling;
+            const arrow = btn.querySelector('span:last-child');
+            
+            content.classList.toggle('hidden');
+            
+            if (content.classList.contains('hidden')) {
+                arrow.style.transform = 'rotate(-90deg)';
+            } else {
+                arrow.style.transform = 'rotate(0deg)';
+            }
+        }
+    </script>
 </body>
 
 </html>
