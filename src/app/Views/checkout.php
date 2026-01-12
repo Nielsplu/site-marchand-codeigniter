@@ -1,131 +1,140 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="utf-8">
     <title>Paiement - TapisMarket</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <link rel="stylesheet" href="<?= base_url('Styles/style.css?v=' . time()) ?>">
-    <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="<?= base_url('Styles/style.css?v=' . time()) ?>"> 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Onest', 'sans-serif'],
+                        serif: ['"DM Serif Display"', 'serif'],
+                    },
+                    colors: {
+                        primary: '#111827',
+                        input: '#f9fafb',
+                    }
+                }
+            }
+        }
+    </script>
 </head>
-<body>
 
-<header>
-    <div class="header-left">
-        <a href="<?= base_url('/') ?>" class="logo-container">
-            <span>TapisMarket</span>
-        </a>
-    </div>
-    <div class="header-actions">
-       <span style="font-weight: 600;">Paiement Sécurisé</span>
-    </div>
-</header>
-<main>
-    <div class="section-container">
-        <h2 style="margin-bottom: 30px;">Validation de la commande</h2>
-        
-        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 40px;">
-            <!-- Formulaire -->
-            <div>
-                 <?php if (isset($validation)): ?>
-                    <div style="background: #fee; padding: 15px; border-radius: 8px; margin-bottom: 20px; color: #cc0000;">
-                        <?= $validation->listErrors() ?>
-                    </div>
-                <?php endif; ?>
+<body class="bg-white font-sans text-gray-900 antialiased">
 
-                <form action="<?= base_url('checkout/process') ?>" method="post" class="checkout-form">
-                    <?= csrf_field() ?>
-                    
-                    <div style="background: white; padding: 30px; border-radius: 12px; border: 1px solid #eee; margin-bottom: 30px;">
-                        <h3 style="margin-bottom: 20px; font-size: 1.2rem;">📍 Adresse de livraison</h3>
-                        <div class="form-group">
-                            <label class="form-label">Adresse complète</label>
-                            <input type="text" name="address" class="form-input" placeholder="123 Rue de la Paix" required value="<?= old('address') ?>">
-                        </div>
-                        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 20px;">
-                            <div class="form-group">
-                                <label class="form-label">Code Postal</label>
-                                <input type="text" name="zip" class="form-input" placeholder="75000" required value="<?= old('zip') ?>">
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">Ville</label>
-                                <input type="text" name="city" class="form-input" placeholder="Paris" required value="<?= old('city') ?>">
-                            </div>
-                        </div>
-                    </div>
+    <header>
+        <div class="header-left">
+            <a href="<?= base_url('/') ?>" class="logo-container">
+                <span>TapisMarket</span>
+            </a>
+        </div>
+        <div class="header-actions">
+            <span style="font-weight: 600;">Paiement Sécurisé</span>
+        </div>
+    </header>
 
-                        <div style="background: white; padding: 30px; border-radius: 12px; border: 1px solid #eee; margin-bottom: 30px;">
-                        <h3 style="margin-bottom: 20px; font-size: 1.2rem;">💳 Paiement</h3>
-                        
-                        <div class="form-group">
-                            <label class="form-label">Numéro de carte (16 chiffres)</label>
-                            <input type="text" name="card_number" id="card_number" class="form-input" placeholder="0000000000000000" maxlength="16" pattern="\d{16}" title="16 chiffres exactement" required>
+    <main class="py-8 pb-20">
+        <div class="max-w-[1200px] mx-auto px-6">
+
+            <h2 class="font-serif text-3xl mb-8 text-gray-900">Validation de la commande</h2>
+
+            <div class="lg:grid lg:grid-cols-12 lg:gap-16 items-start">
+
+                <div class="lg:col-span-8">
+                    <?php if (isset($validation)): ?>
+                        <div class="bg-red-50 border border-red-100 text-red-600 px-4 py-3 rounded-lg mb-6 text-sm font-medium">
+                            <?= $validation->listErrors() ?>
                         </div>
-                        
-                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
-                            <div class="form-group">
-                                <label class="form-label">Expiration (MM/YY)</label>
-                                <input type="text" name="card_expiry" id="card_expiry" class="form-input" placeholder="MM/YY" maxlength="5" required>
+                    <?php endif; ?>
+
+                    <form action="<?= base_url('checkout/process') ?>" method="post">
+                        <?= csrf_field() ?>
+
+                        <div class="bg-white border border-gray-100 rounded-xl p-8 mb-8 shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
+                            <h3 class="font-serif text-xl mb-6 flex items-center gap-2">
+                                <span class="text-red-500 text-base">📍</span> Adresse de livraison
+                            </h3>
+
+                            <div class="mb-5">
+                                <label class="block text-xs font-bold text-gray-900 mb-2 ml-1">Adresse complète</label>
+                                <input type="text" name="address" class="w-full bg-input border border-gray-200 rounded-lg px-4 py-3.5 text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 transition placeholder-gray-400" placeholder="123 Rue de la Paix" required value="<?= old('address') ?>">
                             </div>
-                            <div class="form-group">
-                                <label class="form-label">CVC (3 chiffres)</label>
-                                <input type="text" name="card_cvc" id="card_cvc" class="form-input" placeholder="123" maxlength="3" pattern="\d{3}" title="3 chiffres exactement" required>
+
+                            <div class="grid grid-cols-3 gap-5">
+                                <div class="col-span-1">
+                                    <label class="block text-xs font-bold text-gray-900 mb-2 ml-1">Code Postal</label>
+                                    <input type="text" inputmode="numeric" pattern="[0-9]*" name="zip" class="w-full bg-input border border-gray-200 rounded-lg px-4 py-3.5 text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 transition placeholder-gray-400" placeholder="75000" required value="<?= old('zip') ?>">
+                                </div>
+                                <div class="col-span-2">
+                                    <label class="block text-xs font-bold text-gray-900 mb-2 ml-1">Ville</label>
+                                    <input type="text" name="city" class="w-full bg-input border border-gray-200 rounded-lg px-4 py-3.5 text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 transition placeholder-gray-400" placeholder="Paris" required value="<?= old('city') ?>">
+                                </div>
                             </div>
                         </div>
-                    </div>
 
-                    <button type="submit" class="btn-primary" style="width: 100%; font-size: 1.1rem; padding: 15px;">Confirmer le paiement (<?= $cart->getFormattedTotal() ?>)</button>
-                </form>
-            </div>
+                        <div class="bg-white border border-gray-100 rounded-xl p-8 mb-8 shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
+                            <h3 class="font-serif text-xl mb-6 flex items-center gap-2">
+                                <span class="text-yellow-500 text-base">💳</span> Paiement
+                            </h3>
 
-            <!-- Mini Recap -->
-            <div style="background: #f8f9fa; padding: 25px; border-radius: 12px; height: fit-content; border: 1px solid #eee;">
-                <h3 style="margin-bottom: 15px;">Résumé</h3>
-                <?php foreach ($items as $item): ?>
-                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.9rem;">
-                        <span><?= $item->quantity ?>x <?= esc($item->getProductName()) ?></span>
-                        <span><?= $item->getFormattedSubtotal() ?></span>
+                            <div class="mb-5">
+                                <label class="block text-xs font-bold text-gray-900 mb-2 ml-1">Numéro de carte (16 chiffres)</label>
+                                <input type="text" name="card_number" inputmode="numeric" pattern="[0-9\s]{16,19}" class="w-full bg-input border border-gray-200 rounded-lg px-4 py-3.5 text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 transition placeholder-gray-400" placeholder="0000 0000 0000 0000" required value="<?= old('card_number') ?>">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-5">
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-900 mb-2 ml-1">Expiration (MM/YY)</label>
+                                    <input type="text" name="card_expiry" inputmode="numeric" pattern="\d{2}/\d{2}" class="w-full bg-input border border-gray-200 rounded-lg px-4 py-3.5 text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 transition placeholder-MM/YY" placeholder="MM/YY" maxlength="5" required value="<?= old('card_expiry') ?>">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-900 mb-2 ml-1">CVC (3 chiffres)</label>
+                                    <input type="text" name="card_cvc" inputmode="numeric" pattern="[0-9]{3,4}" class="w-full bg-input border border-gray-200 rounded-lg px-4 py-3.5 text-sm focus:outline-none focus:ring-1 focus:ring-gray-900 transition placeholder-gray-400" placeholder="123" maxlength="4" required value="<?= old('card_cvc') ?>">
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full bg-primary text-white py-4 rounded-full font-bold text-base hover:bg-gray-800 transition shadow-lg transform active:scale-[0.99]">
+                            Confirmer le paiement (<?= $cart->getFormattedTotal() ?>)
+                        </button>
+                    </form>
+                </div>
+
+                <div class="lg:col-span-4 mt-8 lg:mt-0">
+                    <div class="bg-gray-50 rounded-xl p-8 border border-gray-100 sticky top-28">
+                        <h3 class="font-serif text-xl text-gray-900 mb-6">Résumé</h3>
+
+                        <div class="space-y-4 mb-6">
+                            <?php foreach ($items as $item): ?>
+                                <div class="flex justify-between items-start text-sm text-gray-600">
+                                    <span class="pr-4 leading-relaxed"><span class="font-semibold text-gray-900"><?= $item->quantity ?>x</span> <?= esc($item->getProductName()) ?></span>
+                                    <span class="whitespace-nowrap font-medium text-gray-900"><?= $item->getFormattedSubtotal() ?></span>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+
+                        <div class="border-t border-gray-200 my-6"></div>
+
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold text-gray-900">Total à payer</span>
+                            <span class="font-bold text-xl text-gray-900"><?= $cart->getFormattedTotal() ?></span>
+                        </div>
                     </div>
-                <?php endforeach; ?>
-                <div style="border-top: 1px solid #ddd; margin: 15px 0;"></div>
-                <div style="display: flex; justify-content: space-between; font-weight: 700;">
-                    <span>Total à payer</span>
-                    <span><?= $cart->getFormattedTotal() ?></span>
                 </div>
             </div>
         </div>
-    </div>
-</main>
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const cardInput = document.getElementById('card_number');
-    const expiryInput = document.getElementById('card_expiry');
-    const cvcInput = document.getElementById('card_cvc');
+    </main>
+    </body>
 
-    // Force numeric input only for Card Number and CVC
-    function forceNumeric(e) {
-        e.target.value = e.target.value.replace(/[^0-9]/g, '');
-    }
-
-    cardInput.addEventListener('input', forceNumeric);
-    cvcInput.addEventListener('input', forceNumeric);
-
-    // Auto-format Expiry Date with slash
-    expiryInput.addEventListener('input', function(e) {
-        let input = e.target.value.replace(/\D/g, ''); // Remove non-digits
-        if (input.length > 2) {
-            input = input.substring(0, 2) + '/' + input.substring(2, 4);
-        }
-        e.target.value = input;
-    });
-
-    // Backspace handling for expiry to allow deleting the slash naturally
-    expiryInput.addEventListener('keydown', function(e) {
-        if (e.key === 'Backspace' && this.value.length === 3) {
-            this.value = this.value.substring(0, 2);
-            e.preventDefault();
-        }
-    });
-});
-</script>
-</body>
 </html>

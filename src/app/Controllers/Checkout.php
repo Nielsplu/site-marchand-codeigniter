@@ -2,90 +2,93 @@
 
 namespace App\Controllers;
 
-use App\Models\CartModel;
-use App\Models\CartItemModel;
-use App\Models\OrderModel;
-
+use App\Models\CheckoutModel;
 
 class Checkout extends BaseController
 {
-    protected $cartModel;
-    protected $cartItemModel;
-    protected $orderModel;
-    protected $orderItemModel;
+    protected $checkoutModel;
     protected $userId;
 
     public function __construct()
     {
-        $this->cartModel = new CartModel();
-        $this->cartItemModel = new CartItemModel();
-        $this->orderModel = new OrderModel();
-        $this->orderItemModel = model('OrderItemModel'); 
-
-        // Logique utilisateur identique au contrôleur Cart
-        $db = \Config\Database::connect();
-        $customer = $db->table('customers')->select('user_id')->limit(1)->get()->getRow();
-        
-        $this->userId = $customer ? $customer->user_id : 1;
+        $this->checkoutModel = new CheckoutModel();
+        $this->userId = $this->checkoutModel->getUserId();
     }
 
     public function index()
     {
-        $cart = $this->cartModel->getActiveCart($this->userId);
-        $items = $this->cartModel->getCartItems($cart->id);
+        $cartData = $this->checkoutModel->getCartData($this->userId);
+        
+        // Sécurité : Si pas de panier, redirection
+        if (!$cartData) {
+            return redirect()->to('catalogue');
+        }
 
-        if (empty($items)) {
+        // Si le panier est vide
+        if (empty($cartData['items'])) {
             return redirect()->to('cart');
         }
 
-        return view('checkout', ['cart' => $cart, 'items' => $items]);
+        return view('checkout', $cartData);
     }
 
     public function process()
     {
-        $cart = $this->cartModel->getActiveCart($this->userId);
-        $items = $this->cartModel->getCartItems($cart->id);
+        // On récupère à nouveau les données pour valider l'état du panier
+        $cartData = $this->checkoutModel->getCartData($this->userId);
+        
+        if (!$cartData) {
+            return redirect()->to('catalogue');
+        }
 
-        if (empty($items)) {
+        if (empty($cartData['items'])) {
             return redirect()->to('cart');
         }
 
-        // Validation des champs du formulaire
         $rules = [
-            'address'     => 'required|min_length[5]',
-            'city'        => 'required|min_length[2]',
-            'zip'         => 'required|min_length[4]',
-            'card_number' => 'required|exact_length[16]|numeric',
-            'card_expiry' => 'required|regex_match[/^\d{2}\/\d{2}$/]',
-            'card_cvc'    => 'required|exact_length[3]|numeric',
+            'address'     => [
+                'rules'  => 'required|min_length[5]',
+                'errors' => ['required' => 'L\'adresse est requise.', 'min_length' => 'L\'adresse est trop courte.']
+            ],
+            'city'        => [
+                'rules'  => 'required|min_length[2]',
+                'errors' => ['required' => 'La ville est requise.']
+            ],
+            'zip'         => [
+                'rules'  => 'required|numeric|min_length[4]',
+                'errors' => ['numeric' => 'Le code postal doit être numérique.']
+            ],
+            'card_number' => [
+                'rules'  => 'required|regex_match[/^[0-9\s]{16,23}$/]', 
+                'errors' => ['regex_match' => 'Le numéro de carte doit contenir 16 chiffres.']
+            ],
+            'card_expiry' => [
+                'rules'  => 'required|regex_match[/^(0[1-9]|1[0-2])\/[0-9]{2}$/]',
+                'errors' => ['regex_match' => 'La date d\'expiration doit être au format MM/YY (ex: 12/25).']
+            ],
+            'card_cvc'    => [
+                'rules'  => 'required|numeric|min_length[3]|max_length[4]',
+                'errors' => ['numeric' => 'Le CVC est invalide.']
+            ],
         ];
 
         if (! $this->validate($rules)) {
-            return view('checkout', [
-                'cart' => $cart, 
-                'items' => $items,
+            return view('checkout', array_merge($cartData, [
                 'validation' => $this->validator
-            ]);
+            ]));
         }
         
-        // Données de la commande
-        $orderData = [
-            'customer_id' => $this->userId,
-            'status'      => defined('ORDER_PAID') ? ORDER_PAID : 'PAID',
-            'total_ttc'   => $cart->total,
-            'shipping_fees' => 0,
-            'delivery_method' => 'Standard',
-            'delivery_street' => $this->request->getPost('address'),
-            'delivery_postal_code' => $this->request->getPost('zip'),
-            'delivery_city' => $this->request->getPost('city'),
-            'delivery_country' => 'France',
+        // Préparation des données pour le modèle
+        $shippingDetails = [
+            'address' => $this->request->getPost('address'),
+            'city'    => $this->request->getPost('city'),
+            'zip'     => $this->request->getPost('zip'),
         ];
         
-        // Création de la commande via le modèle (gère transaction + stocks + vidage panier)
-        $orderId = $this->orderModel->createOrderFromCart($this->userId, $orderData, $cart, $items);
+        $orderId = $this->checkoutModel->processOrder($this->userId, $shippingDetails);
         
         if (!$orderId) {
-             return redirect()->back()->withInput()->with('error', 'Erreur lors de la création de la commande');
+             return redirect()->back()->withInput()->with('error', 'Une erreur technique est survenue lors de la création de la commande.');
         }
 
         return view('order_success');
