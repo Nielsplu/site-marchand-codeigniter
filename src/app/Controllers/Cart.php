@@ -104,10 +104,13 @@ class Cart extends BaseController
             $existingItem = $this->cartItemModel->where('cart_id', $cart->id)
                                                 ->where('product_id', $productId)
                                                 ->first();
-            $existingQty = $existingItem ? $existingItem->quantity : 0;
-            $totalQtyToCheck = $existingQty + $quantity;
+            
+            // Si le produit est déjà dans le panier, on empêche l'ajout
+            if ($existingItem) {
+                return redirect()->back()->with('error', 'Ce produit est déjà dans votre panier.');
+            }
 
-            if ($productModel->hasSufficientStock($productId, $totalQtyToCheck)) {
+            if ($productModel->hasSufficientStock($productId, $quantity)) {
                 $this->cartItemModel->addItem($cart->id, $productId, $quantity);
                 $this->cartModel->updateTotal($cart->id);
             } else {
