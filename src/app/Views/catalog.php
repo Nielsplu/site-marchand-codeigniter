@@ -70,7 +70,7 @@
     <form action="<?= base_url('catalog') ?>" method="get" class="max-w-[1600px] mx-auto px-[5%] py-8 grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-10">
 
         <!-- Sidebar Filtres -->
-        <aside class="hidden lg:block sticky top-24 h-fit">
+        <aside class="hidden lg:block sticky top-24 max-h-[calc(100vh-150px)] overflow-y-auto pr-2">
             <h2 class="text-xl font-serif font-bold mb-4">Filtrer par</h2>
 
             <input type="hidden" name="active_section" id="active_section_input" value="<?= esc($activeSection ?? '') ?>">
@@ -184,7 +184,14 @@
                         </div>
                     </div>
 
-                    <button type="submit" onclick="setActiveSection('dimensions')" class="mt-4 w-full bg-primary text-white text-[10px] uppercase font-bold py-2 rounded hover:bg-opacity-90">Appliquer</button>
+                    <?= view('Partials/welcomeButton', [
+                        'tag' => 'button',
+                        'type' => 'submit',
+                        'label' => 'Appliquer',
+                        'onclick' => "setActiveSection('dimensions')",
+                        'padding' => 'py-2',
+                        'customClass' => 'mt-4 w-full text-[10px] uppercase font-bold shadow-none hover:shadow-md'
+                    ]) ?>
                 </div>
             </div>
 
@@ -247,7 +254,14 @@
                                    onchange="updatePriceSlider(this.value, 'max')">
                         </div>
                     </div>
-                    <button type="submit" onclick="setActiveSection('price')" class="mt-3 w-full bg-primary text-white text-[10px] uppercase font-bold py-2 rounded hover:bg-opacity-90">Appliquer</button>
+                    <?= view('Partials/welcomeButton', [
+                        'tag' => 'button',
+                        'type' => 'submit',
+                        'label' => 'Appliquer',
+                        'onclick' => "setActiveSection('price')",
+                        'padding' => 'py-2',
+                        'customClass' => 'mt-3 w-full text-[10px] uppercase font-bold shadow-none hover:shadow-md'
+                    ]) ?>
                 </div>
             </div>
 
