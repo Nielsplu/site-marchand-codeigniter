@@ -61,7 +61,7 @@ class Catalog extends BaseController
             'selectedSort' => $filters['sort'] ?? 'nouveautes'
         ];
 
-        return view('catalogue', $data);
+        return view('catalog', $data);
     }
 
     public function search()
@@ -75,6 +75,6 @@ class Catalog extends BaseController
             'searchTerm' => $term
         ];
         
-        return view('catalogue', $data);
+        return view('catalog', $data);
     }
 }
