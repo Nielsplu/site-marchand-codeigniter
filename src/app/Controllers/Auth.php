@@ -12,6 +12,7 @@ use App\Enums\UserRole;
 use App\Models\UserModel;
 use App\Models\SellerModel;
 use App\Models\AdministratorModel;
+use App\Models\AuthModel;
 
 class Auth extends BaseController
 {
@@ -81,12 +82,58 @@ class Auth extends BaseController
 
     public function register()
     {
-        // TODO
+        if (session()->has('user')) {
+            return redirect()->to('/');
+        }
+        return view('auth/register');
     }
 
     public function attemptRegister()
     {
-        // TODO
+        // Validation des champs non liés au modèle directement ou vérifications supplémentaires
+        $rules = [
+            'password_confirm' => 'required|matches[password]',
+        ];
+
+        if (! $this->validate($rules)) {
+            return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
+        }
+
+        $authModel = new AuthModel();
+        
+        $role = $this->request->getPost('role');
+        $roleValue = ($role === 'vendeur') ? 'SELLER' : 'CUSTOMER';
+        $sellerData = null;
+
+        if ($roleValue === 'SELLER') {
+            $sellerData = [
+                'shop_name' => $this->request->getPost('shop_name'),
+                'shop_description' => $this->request->getPost('shop_description'),
+                'siret' => $this->request->getPost('siret'),
+            ];
+
+            // Validation spécifique vendeur avant de tenter l'insertion globale
+            $sellerModel = new \App\Models\SellerModel();
+            if (!$sellerModel->validate($sellerData)) {
+                return redirect()->back()->withInput()->with('errors', $sellerModel->errors());
+            }
+        }
+        
+        $data = [
+            'lastname'  => $this->request->getPost('lastname'),
+            'firstname' => $this->request->getPost('firstname'),
+            'email'     => $this->request->getPost('email'),
+            'password'  => password_hash($this->request->getPost('password'), PASSWORD_DEFAULT),
+            'role'      => $roleValue
+        ];
+
+
+        if ($authModel->registerUser($data, $sellerData)) {
+            // Auto login or redirect to login
+            return redirect()->to('auth/login')->with('success', 'Inscription réussie ! Connectez-vous.');
+        } else {
+            return redirect()->to('auth/register')->withInput()->with('errors', $authModel->errors());
+        }
     }
 
     public function logout()

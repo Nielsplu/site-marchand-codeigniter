@@ -39,9 +39,9 @@
                 <label for="role" class="block text-sm font-medium text-main mb-1 italic">Vous êtes :</label>
                 <select name="role" id="role" 
                     class="w-full px-4 py-3 rounded-xl border border-border-custom bg-white focus:ring-2 focus:ring-accent outline-none transition-all font-sans cursor-pointer">
-                    <option value="client">Client particulier</option>
-                    <option value="seller">Vendeur professionnel</option>
-                    <option value="admin">Administrateur</option>
+                    <option value="client" <?= old('role') === 'client' ? 'selected' : '' ?>>Client particulier</option>
+                    <option value="seller" <?= old('role') === 'seller' ? 'selected' : '' ?>>Vendeur professionnel</option>
+                    <option value="admin" <?= old('role') === 'admin' ? 'selected' : '' ?>>Administrateur</option>
                 </select>
             </div>
 
