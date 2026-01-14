@@ -50,6 +50,7 @@ $activeClass = "font-medium text-accent-light border-b-2 border-accent-light";
             <a href="<?= base_url('/cart') ?>" class="relative" aria-label="Panier">
                 <img src="https://cdn-icons-png.flaticon.com/512/3144/3144456.png" class="w-6" alt="Panier" />
             </a>
+            <!-- salut j'aimerais que le header par défault m'affiche le nombre d'articles qu'il y a dans le panier, juste à coté l'icon panier ou même par dessus -->
             
             <?php if (user_id()): ?>
                 <a href="<?= base_url('/auth/logout') ?>" class="inline-flex items-center justify-center gap-2 bg-primary text-white font-bold rounded transition-all duration-300 hover:bg-accent hover:-translate-y-1 hover:shadow-lg px-5 py-2.5 text-sm font-semibold hover:bg-opacity-90 shadow-none hover:shadow-md">
