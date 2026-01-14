@@ -9,10 +9,11 @@ use Psr\Log\LoggerInterface;
 
 use App\Controllers\BaseController;
 use App\Enums\UserRole;
-use App\Models\UserModel;
 use App\Models\SellerModel;
 use App\Models\AdministratorModel;
-use App\Models\AuthModel;
+use App\Models\CartItemModel;
+use App\Models\CartModel;
+use App\Models\ProductModel;
 
 class Auth extends BaseController
 {
@@ -64,15 +65,15 @@ class Auth extends BaseController
         }
 
         if ($user && password_verify($password, $user->password)) {
-            
+
             // create session
             login_user($user->user_id, $role);
-            
+
             // Merge guest cart
             $this->mergeGuestCart($user->user_id);
 
             set_success("Connexion réussie. Bienvenue " . ($user->firstname ?? ''));
-            
+
             return redirect()->to('/');
         }
 
@@ -85,7 +86,9 @@ class Auth extends BaseController
         if (session()->has('user')) {
             return redirect()->to('/');
         }
-        return view('auth/register');
+        return view('auth/register', [
+            'custom_error_alert' => true
+        ]);
     }
 
     public function attemptRegister()
@@ -96,29 +99,12 @@ class Auth extends BaseController
         ];
 
         if (! $this->validate($rules)) {
-            return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
+            set_error("La confirmation de mot de passe n'est pas la même que le mot de passe.");
+            return redirect()->back()->withInput();
         }
 
-        $authModel = new AuthModel();
-        
         $role = $this->request->getPost('role');
         $roleValue = ($role === 'vendeur') ? 'SELLER' : 'CUSTOMER';
-        $sellerData = null;
-
-        if ($roleValue === 'SELLER') {
-            $sellerData = [
-                'shop_name' => $this->request->getPost('shop_name'),
-                'shop_description' => $this->request->getPost('shop_description'),
-                'siret' => $this->request->getPost('siret'),
-            ];
-
-            // Validation spécifique vendeur avant de tenter l'insertion globale
-            $sellerModel = new \App\Models\SellerModel();
-            if (!$sellerModel->validate($sellerData)) {
-                return redirect()->back()->withInput()->with('errors', $sellerModel->errors());
-            }
-        }
-        
         $data = [
             'lastname'  => $this->request->getPost('lastname'),
             'firstname' => $this->request->getPost('firstname'),
@@ -127,12 +113,52 @@ class Auth extends BaseController
             'role'      => $roleValue
         ];
 
+        if ($roleValue === 'SELLER') {
+            $sellerData = [
+                'shop_name' => $this->request->getPost('shop_name'),
+                'shop_description' => $this->request->getPost('shop_description'),
+                'siret' => $this->request->getPost('siret'),
+            ];
 
-        if ($authModel->registerUser($data, $sellerData)) {
-            // Auto login or redirect to login
-            return redirect()->to('auth/login')->with('success', 'Inscription réussie ! Connectez-vous.');
+            if (!$this->sellerModel->validate($sellerData)) {
+                set_error("Le nom de la boutique ou le numéro de Siret est incorrect ou incomplet");
+                return redirect()->back()->withInput();
+            }
+
+            if ($this->sellerModel->createSeller($data, $sellerData)) {
+                set_success("Inscription réussie ! Connectez-vous.");
+                return redirect()->to('auth/login');
+            } else {
+                $errors = $this->sellerModel->lastErrors;
+                if (empty($errors)) $errors = $this->sellerModel->errors();
+                
+                // Si aucune erreur précise n'est trouvée
+                if (empty($errors)) $errors = ["Erreur inconnue lors de la création du vendeur. Vérifiez les logs."];
+
+                set_error(implode('<br>', $errors));
+                return redirect()->to('auth/register')->withInput();
+            }
         } else {
-            return redirect()->to('auth/register')->withInput()->with('errors', $authModel->errors());
+            $customerData = [
+                'phone' => $this->request->getPost('phone')
+            ];
+
+            if ($this->customerModel->createCustomer($data, $customerData)) {
+                set_success("Inscription réussie ! Connectez-vous.");
+                return redirect()->to('auth/login');
+            } else {
+                $errors = $this->customerModel->lastErrors;
+                if (empty($errors)) $errors = $this->customerModel->errors();
+
+                // Si aucune erreur précise n'est trouvée
+                if (empty($errors)) {
+                    $errors = ["Erreur inconnue lors de la création du client " . (empty($errors) ? "(Aucune erreur retournée)" : "")];
+                    exit;
+                }
+
+                set_error(implode('<br>', $errors));
+                return redirect()->to('auth/register')->withInput();
+            }
         }
     }
 
@@ -148,31 +174,31 @@ class Auth extends BaseController
         $guestCart = $session->get('guest_cart');
 
         if (!empty($guestCart)) {
-            $cartModel = new \App\Models\CartModel();
-            $cartItemModel = new \App\Models\CartItemModel();
-            $productModel = new \App\Models\ProductModel();
+            $cartModel = new CartModel();
+            $cartItemModel = new CartItemModel();
+            $productModel = new ProductModel();
 
             $cart = $cartModel->getActiveCart($userId);
 
             foreach ($guestCart as $productId => $quantity) {
                 // Check if item exists in user cart
                 $existingItem = $cartItemModel->where('cart_id', $cart->id)
-                                              ->where('product_id', $productId)
-                                              ->first();
-                                              
+                    ->where('product_id', $productId)
+                    ->first();
+
                 $currentQty = $existingItem ? $existingItem->quantity : 0;
                 $newTotalQty = $currentQty + $quantity;
 
                 // Validate merged stock
                 if ($productModel->hasSufficientStock($productId, $newTotalQty)) {
                     if ($existingItem) {
-                         $cartItemModel->updateQuantity($cart->id, $productId, $newTotalQty);
+                        $cartItemModel->updateQuantity($cart->id, $productId, $newTotalQty);
                     } else {
-                         $cartItemModel->addItem($cart->id, $productId, $quantity);
+                        $cartItemModel->addItem($cart->id, $productId, $quantity);
                     }
-                } 
+                }
             }
-            
+
             $cartModel->updateTotal($cart->id);
             $session->remove('guest_cart');
         }

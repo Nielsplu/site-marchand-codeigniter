@@ -4,29 +4,15 @@
 
 <section class="min-h-screen flex items-center justify-center bg-body p-4">
     <div class="w-full max-auto max-w-md bg-white p-8 rounded-custom shadow-md-custom border border-border-custom my-8">
-        
+
         <div class="text-center mb-8">
             <h1 class="font-serif text-4xl text-primary mb-2">Créer un compte</h1>
             <p class="font-sans text-muted">Rejoignez-nous et découvrez nos collections.</p>
         </div>
 
-        <?php if(session()->getFlashdata('errors')): ?>
-            <div class="mb-6 p-4 bg-red-50 border-l-4 border-red-500 text-red-700 text-sm rounded-r-md">
-                <ul class="list-disc pl-5">
-                <?php foreach(session()->getFlashdata('errors') as $error): ?>
-                    <li><?= esc($error) ?></li>
-                <?php endforeach ?>
-                </ul>
-            </div>
-        <?php endif; ?>
-        <?php if(session()->getFlashdata('error')): ?>
+        <?php if (session()->getFlashdata('error')): ?>
             <div class="mb-6 p-4 bg-red-50 border-l-4 border-red-500 text-red-700 text-sm rounded-r-md">
                 <?= session()->getFlashdata('error') ?>
-            </div>
-        <?php endif; ?>
-        <?php if(isset($validation)): ?>
-             <div class="mb-6 p-4 bg-red-50 border-l-4 border-red-500 text-red-700 text-sm rounded-r-md">
-                <?= $validation->listErrors() ?>
             </div>
         <?php endif; ?>
 
@@ -35,33 +21,33 @@
 
             <!-- Prénom & Nom -->
             <div class="grid grid-cols-2 gap-4">
-               <div>
+                <div>
                     <label for="firstname" class="block text-sm font-medium text-primary mb-1 italic">Prénom</label>
                     <input type="text" name="firstname" id="firstname" class="w-full px-4 py-3 rounded-xl border border-border-custom focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-all font-sans" placeholder="Jean" value="<?= old('firstname') ?>" required>
-               </div>
-               <div>
+                </div>
+                <div>
                     <label for="lastname" class="block text-sm font-medium text-primary mb-1 italic">Nom</label>
                     <input type="text" name="lastname" id="lastname" class="w-full px-4 py-3 rounded-xl border border-border-custom focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-all font-sans" placeholder="Dupont" value="<?= old('lastname') ?>" required>
-               </div>
+                </div>
             </div>
 
             <!-- Role Selection -->
             <div>
-                 <label class="block text-sm font-medium text-primary mb-1 italic">Vous êtes ?</label>
-                 <div class="flex gap-4 p-1 bg-gray-50 rounded-xl border border-border-custom">
-                     <label class="flex items-center gap-2 cursor-pointer flex-1 justify-center py-2 rounded-lg hover:bg-white transition-all shadow-sm">
-                         <input type="radio" name="role" value="client" id="role_client" class="accent-accent w-4 h-4" <?php if(old('role') !== 'vendeur') echo 'checked'; ?>>
-                         <span class="font-sans text-sm font-medium">Client</span>
-                     </label>
-                     <label class="flex items-center gap-2 cursor-pointer flex-1 justify-center py-2 rounded-lg hover:bg-white transition-all shadow-sm">
-                         <input type="radio" name="role" value="vendeur" id="role_vendeur" class="accent-accent w-4 h-4" <?php if(old('role') === 'vendeur') echo 'checked'; ?>>
-                         <span class="font-sans text-sm font-medium">Vendeur</span>
-                     </label>
-                 </div>
+                <label class="block text-sm font-medium text-primary mb-1 italic">Vous êtes ?</label>
+                <div class="flex gap-4 p-1 bg-gray-50 rounded-xl border border-border-custom">
+                    <label class="flex items-center gap-2 cursor-pointer flex-1 justify-center py-2 rounded-lg hover:bg-white transition-all shadow-sm">
+                        <input type="radio" name="role" value="client" id="role_client" class="accent-accent w-4 h-4" <?php if (old('role') !== 'vendeur') echo 'checked'; ?>>
+                        <span class="font-sans text-sm font-medium">Client</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer flex-1 justify-center py-2 rounded-lg hover:bg-white transition-all shadow-sm">
+                        <input type="radio" name="role" value="vendeur" id="role_vendeur" class="accent-accent w-4 h-4" <?php if (old('role') === 'vendeur') echo 'checked'; ?>>
+                        <span class="font-sans text-sm font-medium">Vendeur</span>
+                    </label>
+                </div>
             </div>
 
             <!-- Seller Fields -->
-            <div id="seller-fields" class="space-y-4 border-l-4 border-accent pl-4 py-2 <?php if(old('role') !== 'vendeur') echo 'hidden'; ?>">
+            <div id="seller-fields" class="space-y-4 border-l-4 border-accent pl-4 py-2 <?php if (old('role') !== 'vendeur') echo 'hidden'; ?>">
                 <h3 class="font-serif text-lg text-accent font-semibold">Informations Vendeur</h3>
                 <div>
                     <label for="shop_name" class="block text-sm font-medium text-primary mb-1 italic">Nom de la boutique</label>
@@ -83,6 +69,11 @@
                 <input type="email" name="email" id="email" class="w-full px-4 py-3 rounded-xl border border-border-custom focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-all font-sans" placeholder="exemple@mail.com" value="<?= old('email') ?>" required>
             </div>
 
+            <div>
+                <label for="phone" class="block text-sm font-medium text-primary mb-1 italic">Numéron de téléphone</label>
+                <input type="text" name="phone" id="phone" class="w-full px-4 py-3 rounded-xl border border-border-custom focus:ring-2 focus:ring-accent focus:border-accent outline-none transition-all font-sans" placeholder="0123456789" value="<?= old('phone') ?>" required>
+            </div>
+
             <!-- Mot de passe -->
             <div>
                 <label for="password" class="block text-sm font-medium text-primary mb-1 italic">Mot de passe</label>
@@ -102,7 +93,7 @@
 
         <div class="mt-8 pt-6 border-t border-border-custom text-center">
             <p class="text-sm text-muted">
-                Vous avez déjà un compte ? 
+                Vous avez déjà un compte ?
                 <a href="<?= base_url('auth/login') ?>" class="text-accent font-semibold hover:underline">Se connecter</a>
             </p>
         </div>
@@ -122,7 +113,7 @@
         function toggleSellerFields() {
             // Vérifie si "vendeur" est sélectionné
             const isSeller = document.querySelector('input[name="role"]:checked').value === 'vendeur';
-            
+
             if (isSeller) {
                 // Affiche la section vendeur et rend les champs requis
                 sellerFields.classList.remove('hidden');
@@ -145,4 +136,3 @@
 </script>
 
 <?= $this->endSection() ?>
-
