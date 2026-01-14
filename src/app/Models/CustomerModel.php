@@ -69,9 +69,6 @@ class CustomerModel extends Model
 
         try {
             $userId = $userModel->insert($userData, true);
-            var_dump($userId);
-            var_dump($userData);
-            var_dump($userModel->errors());
         } catch (\Exception $e) {
             $this->db->transRollback();
             $this->lastErrors = ['SQL Error: ' . $e->getMessage()];

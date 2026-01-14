@@ -19,13 +19,12 @@ class UserModel extends Model
         'password',
         'lastname',
         'firstname',
-        'created_at',
         'role'
     ];
 
     protected $useTimestamps = true;
     protected $createdField  = 'created_at'; 
-    protected $updatedField  = null;        
+    protected $updatedField  = '';
 
     protected $validationRules = [
         'email'        => 'required|valid_email|is_unique[users.email]',
