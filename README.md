@@ -51,3 +51,19 @@ Vasy j'ai la flemme de mettre toutes les commandes, va voir https://podman.io/do
     1. Faire les modification et push ...
     1. Modifier les labels (enlever Doing et mettre Done) **sur la merge request ET sur le ticket**
     1. m'envoyer un message signal et me laisser faire pour le merge
+
+📚 Documentation Technique
+
+Cette section permet de générer et consulter la documentation technique (Modèles, Entités, Traits, etc.) du projet Marketplace Tapis.
+
+1. Pré-requis Installer Sphinx et les thèmes avec Python 3 :
+Bash
+
+python3 -m pip install sphinx sphinx_rtd_theme sphinxcontrib-phpdomain
+
+2. Générer et Ouvrir la doc Lance cette commande depuis la racine pour compiler et ouvrir directement le résultat dans ton navigateur :
+Bash
+
+cd src && rm -rf user_guide/ && python3 -m sphinx -b html user_guide_src/ user_guide/ && (xdg-open user_guide/index.html || open user_guide/index.html || echo "Doc générée : src/user_guide/index.html")
+
+    Note : La doc utilise le thème personnalisé TapisMarket (Crème et Orange). Les sources se trouvent dans src/user_guide_src/ et la configuration dans conf.py.
