@@ -59,7 +59,14 @@ Cette section permet de générer et consulter la documentation technique (Modè
 1. Pré-requis Installer Sphinx et les thèmes avec Python 3 :
 Bash
 
-python3 -m pip install sphinx sphinx_rtd_theme sphinxcontrib-phpdomain
+# Créer l'environnement virtuel (dossier venv)
+python3 -m venv venv
+
+# Activer l'environnement
+source venv/bin/activate
+
+# Installer les dépendances Sphinx
+pip install sphinx sphinx_rtd_theme sphinxcontrib-phpdomain
 
 2. Générer et Ouvrir la doc Lance cette commande depuis la racine pour compiler et ouvrir directement le résultat dans ton navigateur :
 Bash
